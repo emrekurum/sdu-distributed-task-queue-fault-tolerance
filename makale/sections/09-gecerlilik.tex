@@ -1,4 +1,5 @@
 \section{Threats to Validity (Geçerlilik Tehditleri)}
+\label{sec:gecerlilik}
 \textbf{İç geçerlilik.} Arızanın birkaç milisaniye kayması ölçülen aşamayı değiştirebilirdi. Bariyer ve arıza öncesi kanıt denetimi bu riski azaltır, fakat bariyerin kendisi bir müdahaledir: hedef görevler doğal hızlarında ilerlerken değil, bekletilirken durduruldu. Gerçek sistemde commit ile onay arasındaki pencere çok daha kısadır. Bu nedenle bulgular, arıza \emph{o pencereye denk geldiğinde} ne olduğunu gösterir; pencereye denk gelme olasılığını ölçmez.
 
 ACK gözlemi iki kaynaktan yapıldı: ana süreçteki onay çağrısı ve Redis'teki \code{unacked} kaydı. Onay paketinin ağdaki anı ölçülmedi. Gözlem kayıtları göreve küçük bir ek yük bindirir; yük bütün yapılandırmalarda aynıdır, bu yüzden farkları değil mutlak gecikmeleri etkiler. Gözlem bağlantısında \code{synchronous\_commit} kapalıdır; worker ölümü bu kayıtları silmez, ancak PostgreSQL çökseydi son olaylar yitebilirdi.

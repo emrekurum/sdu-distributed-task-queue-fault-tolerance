@@ -1,5 +1,5 @@
 from dtqlab.config import QUEUE_CONFIGS, FaultPoint, FaultType, Guard
-from dtqlab.harness.plans import PLANS, main, pilot
+from dtqlab.harness.plans import PLANS, main, pilot, visibility
 
 
 def test_k_groups_match_the_midterm_report():
@@ -51,3 +51,10 @@ def test_phase_delay_is_seeded_bounded_and_varies_between_runs():
     assert delays == [r.phase_delay_s for r in main()]
     assert all(0 <= d <= 1 for d in delays)
     assert min(delays) < 0.1 and max(delays) > 0.9
+
+
+def test_visibility_plan_repeats_the_default_sweep_ten_times():
+    plan = visibility()
+    slow = [r for r in plan if r.restore_interval_s * r.restore_throttle == 100]
+    assert len(plan) == 30 and len(slow) == 10
+    assert len({r.run_id for r in plan}) == 30

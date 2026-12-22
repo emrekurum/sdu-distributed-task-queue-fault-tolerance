@@ -108,3 +108,13 @@ def test_runner_touches_only_its_own_redis_keys(make_run):
     Runner(run).execute()
     assert client.get("baska-proje:anahtar") == b"1"
     assert not list(client.scan_iter(match=f"{run.key_prefix}*"))
+
+
+def test_leftover_messages_of_an_interrupted_run_do_not_leak(make_run, query):
+    """Aynı kimlikle yarım kalmış bir koşunun kuyruğundaki mesaj yeniden koşuda işlenmez."""
+    run = make_run(config="K2", jobs=20)
+    client = redis.Redis.from_url(ENDPOINTS.redis_url)
+    client.lpush(f"{run.key_prefix}{run.queue}", "yarım kalmış mesaj")
+    outcome = Runner(run).execute()
+    assert outcome.valid
+    assert query("SELECT count(*) FROM attempts WHERE run_id = %s", run.run_id) == [(20,)]

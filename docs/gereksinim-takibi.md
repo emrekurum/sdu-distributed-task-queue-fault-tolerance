@@ -24,3 +24,7 @@ Vize raporundaki her taahhüt, onu karşılayan kod ve üretilen kanıtla eşle�
 | 18 | Geçersiz ve belirsiz enjeksiyonların saklanması | `campaign.Checkpoint` | `test_checkpoint.py` | `checkpoint.jsonl` | Tamam |
 | 19 | Güven aralığı, p50/p95, dağılım | `analysis/stats.py`, `figures.py` | `test_stats.py` | `makale/generated/` | Tamam |
 | 20 | Sonuç, tartışma ve kapanış bölümleri | `makale/sections/07`–`10` | Sayılar `values.tex` üzerinden | `makale/main.pdf` | Tamam |
+
+## Ölçüm sırasında dış yük (karar: 22 Aralık 2026, 15:28 UTC, ana deney sonuçları incelenmeden önce)
+
+Ana deneyin ilk 14 dakikasında aynı bilgisayarda başka testler çalıştı. Etkilenen koşular sonuca göre değil saate göre belirlendi: 1. ve 2. blokların 50 koşusunun tamamı, bütün deneyler bittikten sonra sessiz ortamda yeniden ölçülür. İlk ölçümler silinmez, ayrı klasörde saklanır ve makalede bildirilir.

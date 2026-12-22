@@ -1,1 +1,8 @@
-% yazilacak
+\section{Conclusions (Kapanış)}
+Bu çalışmada iki bağımsız Celery worker'ından birinin görev sırasında ölmesinin, işin tamamlanmasına ve PostgreSQL'deki kalıcı sonuca etkisi ölçüldü. Beş yapılandırma ve beş arıza koşulundan oluşan matris \val{main.runs} geçerli koşuyla tamamlandı; arızalar olay bariyeriyle hedeflenen noktada uygulandı ve bağımsız kanıtlarla doğrulandı.
+
+Araştırma sorularına verilen yanıtlar şöyledir. \textbf{AS1:} B işi devralabilir, fakat bunun için gereken ayar arıza türüne bağlıdır; konteyner kaybında geç ACK yeterli, çocuk süreç kaybında ayrıca worker kaybında reddetme gereklidir. \textbf{AS2:} Commit'ten sonra ölen worker'ın işi yeniden teslim edilirse iş ikinci kez yürütülür ve koruma yoksa ikinci satır yazılır. \textbf{AS3:} Benzersiz anahtar ve atomik yazma, yeniden yürütmeyi engellemeden çift kalıcı kaydı önledi. \textbf{AS4:} İki arıza türü aynı değildir. Çocuk süreç kaybında kurtarma kuyruğun uzunluğuna, konteyner kaybında görünürlük süresine ve tarama periyoduna bağlıdır.
+
+Ölçülen koşulların tümünde hem işi tamamlayan hem de tek kayıt bırakan yapılandırma, geç ACK, worker kaybında reddetme ve atomik korumayı birleştiren K3 oldu. Bu sonuç, sınırları Bölüm~\ref{sec:gecerlilik}'da verilen tek makineli bir düzenek ve belirli sürümler içindir.
+
+Çalışma üç yönde sürdürülebilir: aynı matrisin RabbitMQ ile yinelenmesi, worker'ların ayrı makinelerde ağ bölünmesi altında denenmesi ve veritabanı dışındaki yan etkiler için \eng{outbox} düzeninin aynı arıza noktalarında ölçülmesi. Kod, testler, ham kayıtlar ve analiz betikleri çalışmayla birlikte verilmiştir.

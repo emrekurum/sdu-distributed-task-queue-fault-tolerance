@@ -1,1 +1,6 @@
-% yazilacak
+\begin{abstract}
+Görev kuyrukları uzun süren işleri arka plana alır, fakat işi yürüten worker'ın beklenmedik biçimde ölmesi iki farklı soruna yol açabilir: iş kaybolabilir veya iki kez yapılabilir. Bu çalışmada Celery 5.7, Redis ve PostgreSQL'den oluşan, iki bağımsız worker'lı bir düzenekte onay zamanlaması, worker kaybında yeniden teslim ve atomik kayıt korumasının etkileri ayrı ayrı ölçüldü. Worker, iş kaydının commit edilmesinden hemen önce veya hemen sonra, bir olay bariyeriyle zamanlanan \code{SIGKILL} ile durduruldu; arıza ya yalnız görevi yürüten çocuk sürece ya da konteynerin tamamına uygulandı. Beş yapılandırma ve beş koşul, on tekrar bloğunda toplam \val{main.runs} geçerli koşuyla sınandı. Geç onay konteyner kaybında işleri kurtardı, ancak çocuk süreç kaybında tek başına hiçbir işi kurtarmadı. Worker kaybında reddetme açıldığında bütün hedefler tamamlandı; bu kez commit sonrası arızalarda korumasız işlerin tamamı çift kayıt bıraktı. Benzersiz anahtarla yapılan atomik yazma yeniden yürütmeyi engellemeden çift kaydı sıfıra indirdi. Ortanca kurtarma süresi çocuk süreç kaybında \val{S1F1.K2.recovery_median}~s, konteyner kaybında \val{S1F2.K2.recovery_median}~s oldu. Ek deneyler, ilkinin kuyruk uzunluğuna, ikincisinin görünürlük süresiyle birlikte broker'ın tarama periyoduna bağlı olduğunu gösterdi. Sonuçlar tek makineli bir düzenek ve belirli sürümler için geçerlidir.
+\end{abstract}
+\begin{IEEEkeywords}
+dağıtık görev kuyrukları, işçi arızaları, hata toleransı, yeniden teslim, idempotency, Celery, Redis, PostgreSQL
+\end{IEEEkeywords}

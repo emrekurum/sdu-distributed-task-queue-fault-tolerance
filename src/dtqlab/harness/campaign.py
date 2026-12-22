@@ -63,7 +63,13 @@ def run_plan(plan: list[RunConfig], folder: Path) -> Counter:
             continue
         while (attempt := checkpoint.next_try(key, raw)) <= MAX_TRIES:
             clear_tables()
-            outcome = Runner(planned.with_id(f"{key}-t{attempt}")).execute()
+            run = planned.with_id(f"{key}-t{attempt}")
+            try:
+                outcome = Runner(run).execute()
+            except Exception as error:
+                reason = f"beklenmeyen hata: {type(error).__name__}: {error}"
+                checkpoint.add(key=key, run_id=run.run_id, valid=False, problems=[reason])
+                raise
             export_run(outcome, raw)
             checkpoint.add(key=key, run_id=outcome.run_id, valid=outcome.valid, problems=outcome.problems)
             totals["geçerli" if outcome.valid else "geçersiz"] += 1

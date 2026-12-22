@@ -1,1 +1,32 @@
-% yazilacak
+\section{Discussion (Tartışma)}
+\subsection{Hipotezlerin değerlendirilmesi}
+\textbf{H1 kısmen desteklendi, sınırı da ortaya çıktı.} Geç ACK konteyner kaybında işleri kurtardı, fakat çocuk süreç kaybında tek başına hiçbir fark yaratmadı. İki ayar farklı arızalara karşılık geliyor: \code{acks\_late} ana sürecin de öldüğü durumda, \code{reject\_on\_worker\_lost} ise ana sürecin hayatta kaldığı durumda belirleyici. ``Geç ACK açık, o hâlde iş kaybolmaz'' düşüncesi bu düzenekte yanlıştır.
+
+\textbf{H2 ölçülen sınırlar içinde desteklendi.} Atomik korumayla hiçbir koşuda çift satır oluşmadı ve yarış deneyi bunun yalnızca zamanlama şansı olmadığını gösterdi. Bu sonuç tek bir PostgreSQL tablosu içindir.
+
+\textbf{H3 desteklendi ve ayrıntılandı.} Konteyner kaybında kurtarma süresini görünürlük süresi tek başına değil, tarama periyoduyla birlikte belirledi. Çocuk süreç kaybında ise belirleyici olan kuyruğun uzunluğuydu. Bu ikinci etken ara rapordaki hipotezde yoktu.
+
+\textbf{H4 yöntemsel bir gereklilikti ve sonuçlar ayrımı haklı çıkardı.} Uygulama retry'ı, süreç hayattayken oluşan hatayı giderir; ölen süreçte çalışacak kod kalmaz. Buna karşılık iki yol aynı yan etkiyi paylaşır: commit sonrası tekrar, koruma yoksa çift kayıt üretir.
+
+\subsection{Teslim güvencesi ile iş sonucu}
+Yapılandırmalar iki ayrı soruya verdikleri yanıtla okunabilir: iş yeniden yürütülüyor mu ve yeniden yürütme ikinci bir etki bırakıyor mu? K0 ilk soruya hep ``hayır'' der. Bu, kaybı kabul edip tekrarı önleyen bir seçimdir. K2 iki arıza türünde de yeniden yürütür, fakat commit sonrası arızada çift kayıt bırakır. K3 yeniden yürütür ve etkiyi tek tutar. K1 ve K4 arıza türüne göre taraf değiştirir: konteyner ölürse yeniden yürütür, yalnız çocuk süreç ölürse kaybeder. Bu tutarsızlık, ayarı yalnızca bir arıza türüyle deneyen bir geliştiricinin yanlış sonuca varabileceğini gösterir.
+
+Bulgular Saltzer ve arkadaşlarının uçtan uca savıyla uyumludur~\cite{saltzer1984}. Kuyruk ayarları işin yeniden denenmesini sağlayabilir, ama sonucun tek kalması ancak sonucun yazıldığı yerde güvence altına alınabilir. K3'te ``tam bir kez çalışma'' yoktur; iş iki kez çalışır, etkisi bir kez kalır. Görev veritabanına yazmanın yanında e-posta gönderseydi e-posta iki kez giderdi.
+
+\subsection{Kurtarma süresi neye bağlı?}
+Görünürlük süresi bir kira gibi çalışır~\cite{gray1989}: Redis worker'ın öldüğünü bilmez, yalnızca sürenin dolduğunu görür. Süreyi kısaltmak kurtarmayı hızlandırır, ancak iş süresinden kısa seçilirse hayattaki worker'ın işi de yeniden teslim edilir. Celery belgeleri uzun ve ileri tarihli görevler için aynı uyarıyı yapar~\cite{celeryredis}. Bu çalışmada yanlış zamanlı yeniden teslim ölçülmedi.
+
+E1 pratik bir noktaya işaret ediyor. Varsayılan tarama ayarlarında 10~s'lik görünürlük süresi, kurtarmanın 10~s'de olacağı anlamına gelmiyor. Varsayılan bir saatlik görünürlük süresinde yaklaşık 100~s'lik tarama gecikmesi önemsizdir. Süreyi saniyelere indiren biri ise tarama ayarlarını da değiştirmezse beklediği sonucu alamaz.
+
+E2, çocuk süreç kaybında kurtarmanın neden her zaman ``hemen'' olmadığını açıklıyor. Reddedilen mesaj sıranın sonuna eklendiğinden yoğun bir kuyrukta, önce gelmiş bir iş kendisinden sonra yayımlananların arkasında kalır. Buna karşılık görünürlük taramasının geri koyduğu mesaj sıranın önüne geçer. Aynı işin kurtarılma sırası, onu hangi yolun kurtardığına bağlıdır.
+
+\subsection{Uygulamaya dönük öneriler}
+Bu düzenekteki ölçümlere dayanarak, tekrar yürütülmesi kabul edilebilir ama kaybı kabul edilemeyen işler için şu bileşim önerilebilir:
+\begin{itemize}
+\item \code{acks\_late} ve \code{reject\_on\_worker\_lost} birlikte açılmalı; biri diğerinin yerini tutmaz.
+\item Kalıcı etki, iş kimliği üzerinde benzersiz kısıt ve atomik yazmayla korunmalı. Önce okuyup sonra yazmak koruma sayılmamalı.
+\item \code{visibility\_timeout} en uzun iş süresinden büyük seçilmeli; hızlı kurtarma gerekiyorsa tarama periyodu da ayarlanmalı.
+\item Reject açıkken sürekli çöken bir görev sonsuz döngüye girebilir~\cite{celeryconfig}. Bu durum deneyde sınanmadı; deneme sayısını sınırlayan bir önlem ayrıca düşünülmelidir.
+\item İzleme yalnızca kuyruk uzunluğuna bakmamalı. K1'de kaybolan işlerde kuyruk boş ve worker'lar sağlıklı görünür; kayıp ancak beklenen iş listesiyle veritabanı karşılaştırılınca fark edilir.
+\end{itemize}
+Tekrarı zararlı, kaybı önemsiz işler için erken ACK makul bir seçim olmaya devam eder.

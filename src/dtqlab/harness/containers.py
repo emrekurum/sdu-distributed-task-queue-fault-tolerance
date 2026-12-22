@@ -35,6 +35,10 @@ class WorkerPool:
         self._client = docker.from_env()
         self.containers: dict[str, Container] = {}
 
+    def image_id(self) -> str:
+        """Etiket değişebildiği için kayda imajın içerik kimliği yazılır."""
+        return self._client.images.get(ENDPOINTS.image).id
+
     def start(self, worker: str, queue: str) -> Container:
         container = self._client.containers.run(
             ENDPOINTS.image,

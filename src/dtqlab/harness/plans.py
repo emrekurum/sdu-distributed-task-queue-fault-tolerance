@@ -59,17 +59,13 @@ def main() -> list[RunConfig]:
 
 def visibility() -> list[RunConfig]:
     """Kurtarma süresinin visibility timeout ve broker tarama periyoduna duyarlılığı (K2, S1-F2)."""
+    fast_sweep = [(5, 1.0, 1, 25), (10, 1.0, 1, 30), (20, 1.0, 1, 40), (40, 1.0, 1, 60)]
+    # Bir koşunun hedefleri aynı taramayla döner; yayılımı geniş olan bu düzeyde koşu sayısı iki kattır.
+    default_sweep = [(10, 10.0, 10, 130)]
     plan = []
-    for repeat in range(1, 6):
+    for repeat in range(1, 11):
         block = []
-        settings = [
-            (5, 1.0, 1, 25),
-            (10, 1.0, 1, 30),
-            (20, 1.0, 1, 40),
-            (40, 1.0, 1, 60),
-            (10, 10.0, 10, 130),
-        ]
-        for timeout, interval, throttle, window in settings:
+        for timeout, interval, throttle, window in default_sweep + (fast_sweep if repeat <= 5 else []):
             run = _fault_run(
                 "visibility",
                 "K2",

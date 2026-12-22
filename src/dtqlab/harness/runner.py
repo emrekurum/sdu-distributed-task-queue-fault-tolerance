@@ -42,6 +42,8 @@ class Runner:
         self._problems: list[str] = []
 
     def execute(self) -> RunOutcome:
+        # Önceki bir kesintide aynı kimlikle yarım kalmış mesajlar yeni koşuya sızmasın.
+        self.broker.delete_run_keys()
         self._register_run()
         try:
             self._start_workers()
@@ -64,7 +66,7 @@ class Runner:
             (self.run.run_id, self.run.campaign, self.run.to_json()),
         )
         save_manifest(self.run, self.jobs)
-        self._event("run_started")
+        self._event("run_started", worker_image=self.workers.image_id())
 
     def _start_workers(self) -> None:
         holds_targets = self.run.scenario == "fault"
