@@ -11,6 +11,7 @@ from dtqlab.analysis.claims import (
     backlog_claims,
     main_claims,
     race_claims,
+    remeasured_claims,
     retry_claims,
     visibility_claims,
 )
@@ -45,6 +46,14 @@ class Output:
         plt.close(figure)
 
 
+def _remeasured(out: Output, values: Values, folder: Path, runs: pd.DataFrame) -> None:
+    table = tables.remeasured(run_table(job_table(load_campaign(folder, valid=False))), runs)
+    out.table("main_remeasured", table)
+    values.number("remeasure.runs", len(table))
+    values.number("remeasure.takeover_changed", (table["by_b_first"] != table["by_b_final"]).sum())
+    out.claims += remeasured_claims(table)
+
+
 def build_report(results: Path, paper: Path) -> None:
     out, values = Output(results, paper), Values()
     builders: dict[str, Callable[[Output, Values, Campaign, pd.DataFrame], None]] = {
@@ -63,6 +72,8 @@ def build_report(results: Path, paper: Path) -> None:
         jobs = job_table(data)
         campaign_values(values, data, jobs)
         build(out, values, data, jobs)
+        if name == "main" and data.invalid:
+            _remeasured(out, values, results / name, run_table(jobs))
         print(f"{name}: {len(data.runs)} geçerli koşu işlendi")
     out.text("values", values.to_tex())
     out.table("claims", pd.DataFrame(out.claims))

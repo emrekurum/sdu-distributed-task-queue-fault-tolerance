@@ -179,6 +179,13 @@ def broker_leftovers(data: Campaign) -> pd.DataFrame:
     return merged.groupby(["condition", "config"])[["targets", "unacked", "queued"]].sum().reset_index()
 
 
+def remeasured(first: pd.DataFrame, final: pd.DataFrame) -> pd.DataFrame:
+    """Dışlanan koşuların hedef sonuçları ile aynı koşunun yinelenen ölçümü yan yana."""
+    keys = ["repeat", "condition", "config"]
+    columns = ["completed", "multi", "duplicate", "by_b"]
+    return first[keys + columns].merge(final[keys + columns], on=keys, suffixes=("_first", "_final"))
+
+
 def kill_confirmation(data: Campaign) -> pd.DataFrame:
     """Arıza komutu ile ölümün teyidi arasındaki süre (s): sıfır anının belirsizliği."""
     faults = data.events[data.events["event"] == "fault_applied"].merge(data.runs, on="run_id")

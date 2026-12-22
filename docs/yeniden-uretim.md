@@ -33,7 +33,11 @@ Koşu yarıda kesilirse aynı komut kaldığı yerden devam eder. Aynı anda tek
 docker compose run --rm lab analyze
 ```
 
-Çıktılar `results/tables/`, `results/figures/` ve `makale/generated/` klasörlerine yazılır. Makaleyi derlemek için:
+Çıktılar `results/tables/`, `results/figures/` ve `makale/generated/` klasörlerine yazılır. `--out results/yeni` ile yapılmış yeni bir ölçümü çözümlemek için aşağıdaki komutu kullanın; çıktıların hepsi `results/yeni/` altında kalır, makalenin değerleri değişmez. Yeni ölçüm makaledeki yargılardan birini doğrulamazsa komut o yargıyı yazıp hata verir.
+
+```powershell
+docker compose run --rm lab analyze --results results/yeni
+``` Makaleyi derlemek için:
 
 ```powershell
 docker build -t dtq-tex:1 docker/tex
@@ -57,10 +61,10 @@ Her koşu `results/<plan>/raw/<koşu>.zip` içinde saklanır:
 
 | Dosya | İçerik |
 |---|---|
-| `run.json` | Koşunun bütün parametreleri, geçerlilik durumu |
+| `run.json` | Koşunun bütün parametreleri ve koşu bittiğindeki ölçüt denetimi |
 | `manifest.csv` | Yayımdan önce yazılan iş listesi |
 | `attempts.csv` | Her yürütme denemesi: worker, süreç, yeniden teslim bilgisi |
 | `events.csv` | Yalnızca eklemeye açık olay günlüğü, ortak monotonik saat |
 | `effects.csv` | Koşu sonunda veritabanından okunan kalıcı satırlar |
 
-`checkpoint.jsonl` geçerli ve geçersiz koşuların sırasını ve nedenlerini tutar.
+Bir koşunun çözümlemeye girip girmediğini `checkpoint.jsonl` belirler: geçerli ve geçersiz koşuların sırasını ve nedenlerini tutar. Dış yük nedeniyle sonradan dışlanan 50 koşunun `run.json` dosyası, koşu anındaki hâliyle bırakılmıştır.

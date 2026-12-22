@@ -41,11 +41,12 @@ def read_checkpoint(folder: Path) -> list[dict]:
     return [json.loads(line) for line in text.splitlines() if line.strip()]
 
 
-def load_campaign(folder: Path) -> Campaign:
+def load_campaign(folder: Path, valid: bool = True) -> Campaign:
+    """`valid=False` dışlanmış koşuları okur; yalnız ilk ve yinelenen ölçümü karşılaştırmak içindir."""
     entries = read_checkpoint(folder)
     parts: dict[str, list[pd.DataFrame]] = {k: [] for k in ("manifest", "attempts", "events", "effects")}
     runs = []
-    for entry in (e for e in entries if e["valid"]):
+    for entry in (e for e in entries if e["valid"] == valid):
         with zipfile.ZipFile(folder / "raw" / f"{entry['run_id']}.zip") as archive:
             meta = json.loads(archive.read("run.json"))
             runs.append(

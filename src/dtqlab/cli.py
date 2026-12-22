@@ -16,7 +16,8 @@ def main() -> None:
     run.add_argument("--limit", type=int, help="yalnız ilk N koşu (deneme amaçlı)")
     run.add_argument("--out", type=Path, default=RESULTS)
     commands.add_parser("status", help="planların tamamlanma durumunu gösterir")
-    commands.add_parser("analyze", help="ham verilerden tablo ve grafikleri yeniden üretir")
+    analyze = commands.add_parser("analyze", help="ham verilerden tablo ve grafikleri yeniden üretir")
+    analyze.add_argument("--results", type=Path, default=RESULTS, help="çözümlenecek ölçüm klasörü")
     args = parser.parse_args()
     {"run": _run, "status": _status, "analyze": _analyze}[args.command](args)
 
@@ -42,10 +43,12 @@ def _status(_: argparse.Namespace) -> None:
         print(f"{name:<11} plan {len(build()):>4}  geçerli {counts[True]:>4}  geçersiz {counts[False]:>3}")
 
 
-def _analyze(_: argparse.Namespace) -> None:
+def _analyze(args: argparse.Namespace) -> None:
     from dtqlab.analysis.report import build_report
 
-    build_report(RESULTS, Path("makale"))
+    # Başka bir ölçümün çıktıları kendi klasöründe kalır, makalenin değerlerini ezmez.
+    paper = Path("makale") if args.results == RESULTS else args.results / "makale"
+    build_report(args.results, paper)
 
 
 if __name__ == "__main__":

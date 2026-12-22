@@ -7,5 +7,5 @@ Temel soru şudur: \textit{Aynı Redis broker'ına ağ üzerinden bağlanan iki 
 \item \textbf{AS4 -- Arıza türü:} Worker çocuk sürecinin kapanması ile worker konteynerinin bütünüyle durmasının yeniden teslim ve kurtarma süresi üzerindeki etkileri aynı mı?
 \end{enumerate}
 
-Ölçümden önce, ara raporda yazılan hipotezler değiştirilmeden kullanıldı:
-\textbf{H1:} Belirli işçi kaybı türlerinde geç ACK ve uygun yeniden teslim seçenekleri, görevin tamamlanma olasılığını artırır; bu her arıza türü için geçerli olmayabilir. \textbf{H2:} Aynı iş birden fazla kez yürütülse de benzersiz işlem kimliği ile atomik yazma, tek veritabanındaki çift kalıcı kayıtları önler. \textbf{H3:} Kurtarma süresi Redis'in visibility timeout değerinden ve worker-loss davranışından etkilenir. \textbf{H4:} Uygulama düzeyindeki retry'ın etkisi, broker kaynaklı yeniden teslimden ayrı bir deneyde ölçülmelidir.
+Ölçümden önce, ara raporda yazılan hipotezler kullanıldı:
+\textbf{H1:} Belirli işçi kaybı türlerinde geç ACK ve uygun yeniden teslim seçenekleri, görevin başka bir worker tarafından tamamlanma olasılığını artırır; bunun her arıza türü için geçerli olduğu peşinen varsayılmaz. \textbf{H2:} Aynı iş birden fazla kez yürütülse de benzersiz işlem kimliği ile atomik yazma, tek veritabanındaki çift kalıcı kayıtları önler. \textbf{H3:} Arıza sonrası kurtarmanın süresi, Redis'in \code{visibility\_timeout} değerinden ve worker kaybı davranışından etkilenebilir. \textbf{H4:} Uygulama düzeyindeki retry'ın etkisi, broker kaynaklı yeniden teslimden ayrı bir deneyde ölçülmelidir.

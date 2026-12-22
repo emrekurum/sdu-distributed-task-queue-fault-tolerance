@@ -5,8 +5,8 @@ Düzenek beş bileşenden oluşur (Şekil~\ref{fig:arch}): görevleri yayımlaya
 
 \begin{figure*}[t]
 \centering
-\resizebox{0.8\textwidth}{!}{\input{figures/architecture.tex}}
-\caption{Deney düzeneği. Arıza yalnızca Worker A'ya uygulanır; F1 bir çocuk süreci, F2 konteynerin tamamını durdurur. Yürütücü kanıtı worker'lardan bağımsız olarak Redis ve PostgreSQL'den okur.}
+\resizebox{0.7\textwidth}{!}{\input{figures/architecture.tex}}
+\caption{Deney düzeneği. Arıza yalnızca Worker A'ya uygulanır; F1 hedefleri yürüten dört çocuk süreci, F2 konteynerin tamamını durdurur. Yürütücü kanıtı worker'lardan bağımsız olarak Redis ve PostgreSQL'den okur.}
 \label{fig:arch}
 \end{figure*}
 

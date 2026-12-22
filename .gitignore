@@ -29,5 +29,6 @@ __pycache__/
 
 # Deneme çıktıları
 results/_smoke/
+results/yeni/
 *.part
 .tmp/

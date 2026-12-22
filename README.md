@@ -19,7 +19,7 @@ Beş yapılandırma ve beş arıza koşulu, onar tekrarla 250 geçerli koşuda �
 | `reject_on_worker_lost` ne değiştirdi? | Çocuk süreç kaybında 40/40 hedef tamamlandı |
 | Commit sonrası arızada ne oldu? | Korumasız yeniden yürütülen işlerin hepsi çift kayıt bıraktı |
 | Atomik yazma neyi önledi? | Yeniden yürütmeyi değil, ikinci satırı: hiçbir koşuda çift kayıt yok |
-| Kurtarma ne kadar sürdü? (ortanca, K2, commit öncesi) | Çocuk süreç kaybında 1,80 s, konteyner kaybında 10,11 s |
+| Kurtarma ne kadar sürdü? (ortanca; K2, commit öncesi, görünürlük süresi 10 s) | Çocuk süreç kaybında 1,80 s, konteyner kaybında 10,11 s |
 | Süreyi ne belirledi? | İlkinde kuyruk uzunluğu, ikincisinde görünürlük süresi ve tarama periyodu |
 
 Atomik yazmanın maliyeti için güvenilir bir fark saptanamadı; ölçüm gürültüsü maliyetin olmadığını söylemeye de izin vermiyor. Bütün tablolar [`results/tables/`](results/tables), şekiller [`results/figures/`](results/figures) altındadır.

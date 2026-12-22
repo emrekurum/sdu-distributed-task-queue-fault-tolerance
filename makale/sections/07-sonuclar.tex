@@ -15,7 +15,7 @@ Arıza & Kod & Tamamlanan & Çoklu deneme & Çift iş etkisi & B devri & B yeni 
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{generated/fig_outcomes}
+\includegraphics[width=0.86\textwidth]{generated/fig_outcomes}
 \caption{Arıza koşullarında hedef işlerin tamamlanma ve çift iş etkisi oranları. Etiketler pay/paydadır.}
 \label{fig:outcomes}
 \end{figure*}
@@ -36,7 +36,7 @@ K0 ve S2--F1'deki K1 çift kayıt üretmedi. Bunun nedeni koruma değil, işin h
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{generated/fig_timeline}
+\includegraphics[width=0.86\textwidth]{generated/fig_timeline}
 \caption{Üç hedef işin gerçek olay dizisi. Dolu eşkenar dörtgen yeni satır yazan commit, boş eşkenar dörtgen satır eklemeyen commit'tir.}
 \label{fig:timeline}
 \end{figure*}
@@ -45,7 +45,7 @@ K0 ve S2--F1'deki K1 çift kayıt üretmedi. Bunun nedeni koruma değil, işin h
 Atomik koruma açıkken hiçbir koşulda çift kayıt oluşmadı. S2--F2'de K3 ve K4'ün bütün hedefleri B tarafından yeniden yürütüldü (\val{S2F2.K3.by_b}/\val{S2F2.K3.targets} ve \val{S2F2.K4.by_b}/\val{S2F2.K4.targets}), fakat B hiç yeni satır yazmadı. Koruma yeniden yürütmeyi değil, yeniden yürütmenin kalıcı etkisini engeller.
 
 Maliyet S0'da, aynı bloktaki koşular eşleştirilerek ölçüldü (Şekil~\ref{fig:write}, Tablo~\ref{tab:tests}). Yazma süresindeki ortalama fark K3$-$K2 için \val{test.S0.write_ms.K3-K2.diff}~ms (\%95 GA [\val{test.S0.write_ms.K3-K2.low}; \val{test.S0.write_ms.K3-K2.high}]; Holm düzeltmeli $p$ = \val{test.S0.write_ms.K3-K2.p_holm}), K4$-$K1 için \val{test.S0.write_ms.K4-K1.diff}~ms (\%95 GA [\val{test.S0.write_ms.K4-K1.low}; \val{test.S0.write_ms.K4-K1.high}]; $p$ = \val{test.S0.write_ms.K4-K1.p_holm}) oldu.
-İki aralık da sıfırı içerir. K3$-$K2 farkının eksi çıkması korumanın yazmayı hızlandırdığını göstermez: ortalamayı K2'nin iki koşusundaki yazma duraklamaları belirledi (Şekil~\ref{fig:write}). Daha küçük duraklamalar koruma açık koşularda da görüldü. Gecikme ve iş hacmi farkları için de düzeltilmiş p değerleri 0{,}05'in üzerindedir. Bu veriyle bir maliyet saptanamadı, ancak maliyetin olmadığı da gösterilmedi; K4$-$K1 aralığı ortalama \val{test.S0.write_ms.K4-K1.high}~ms'ye varan bir artışla uyumludur.
+İki aralık da sıfırı içerir. K3$-$K2 farkının eksi çıkması korumanın yazmayı hızlandırdığını göstermez: ortalamayı K2'nin iki koşusundaki yazma duraklamaları belirledi (Şekil~\ref{fig:write}). Daha küçük duraklamalar koruma açık koşularda da görüldü. Gecikme ve iş hacmi farkları için de düzeltilmiş p değerleri 0{,}05'in üzerindedir. S0'da aynı iş iki kez yazılmadığından ölçüm yalnız çakışmasız yazmayı kapsar; çakışan yazmanın süresi ayrıca ölçülmedi. Bu veriyle bir maliyet saptanamadı, ancak maliyetin olmadığı da gösterilmedi; K4$-$K1 aralığı ortalama \val{test.S0.write_ms.K4-K1.high}~ms'ye varan bir artışla uyumludur.
 
 \begin{figure}[t]
 \centering
@@ -68,7 +68,7 @@ Konu & Koşul & Ölçüm & Karşılaştırma & Temel & Değişen & Fark & $p$ & 
 \end{table*}
 
 \subsection{AS4: Arıza türü ve kurtarma süresi}
-Konteyner kaybında kurtarma, çocuk süreç kaybındakinden beş kattan fazla uzun sürdü (Şekil~\ref{fig:recovery}). S1'de K2 için ortanca F1'de \val{S1F1.K2.recovery_median}~s, F2'de \val{S1F2.K2.recovery_median}~s'dir. F1'de ana süreç çocuğun öldüğünü hemen fark edip mesajı geri koyar; süreyi, sıranın sonuna giren mesajın önündeki işler belirler (bkz. E2). F2'de bunu yapacak kimse kalmaz; B, 10~s'lik görünürlük süresinin dolmasını ve ardından gelen taramayı bekler. F2 süreleri \val{S1F2.K2.recovery_min}--\val{S1F2.K2.recovery_max}~s aralığındadır. Bazı değerlerin 10~s'nin altında kalması Denklem~\ref{eq:recovery} ile uyumludur: görünürlük süresi arızada değil, mesaj worker'a teslim edildiğinde başlar.
+Bu düzenekteki 10~s'lik görünürlük süresi ve 300 işlik yükle, konteyner kaybında kurtarma çocuk süreç kaybındakinin beş katından uzun sürdü (Şekil~\ref{fig:recovery}). S1'de K2 için ortanca F1'de \val{S1F1.K2.recovery_median}~s, F2'de \val{S1F2.K2.recovery_median}~s'dir. F1'de ana süreç çocuğun öldüğünü hemen fark edip mesajı geri koyar; süreyi, sıranın sonuna giren mesajın önündeki işler belirler (bkz. E2). F2'de bunu yapacak kimse kalmaz; B, 10~s'lik görünürlük süresinin dolmasını ve ardından gelen taramayı bekler. K2'nin buradaki F2 süreleri \val{S1F2.K2.recovery_min}--\val{S1F2.K2.recovery_max}~s aralığındadır. Bazı değerlerin 10~s'nin altında kalması Denklem~\ref{eq:recovery} ile uyumludur: görünürlük süresi arızada değil, mesaj worker'a teslim edildiğinde başlar.
 
 \begin{figure}[t]
 \centering
@@ -100,7 +100,7 @@ Koşul & Kod & Tamam. & Çoklu & Çift & p50 & p95 & En çok & Hacim\\
 \end{table}
 
 \subsection{E1: Görünürlük süresi ve tarama periyodu}
-Tarama yaklaşık 1~s'de bir yapıldığında kurtarma süresi görünürlük süresini yakından izledi (Tablo~\ref{tab:visibility}, Şekil~\ref{fig:visibility}): 5~s için ortanca \val{visibility.vt5.sweep1.median}~s, 40~s için \val{visibility.vt40.sweep1.median}~s. Tarama ayarları varsayılan bırakıldığında, görünürlük süresi yine 10~s iken ortanca \val{visibility.vt10.sweep100.median}~s'ye çıktı (\val{visibility.vt10.sweep100.min}--\val{visibility.vt10.sweep100.max}~s). Bir koşunun hedefleri aynı taramayla döndüğünden burada on bağımsız gözlem vardır; koşu ortancaları \val{visibility.vt10.sweep100.run_medians}~s'dir. Yalnızca \code{visibility\_timeout} değerini küçültmek kurtarmayı aynı oranda hızlandırmaz.
+Tarama yaklaşık 1~s'de bir yapıldığında kurtarma süresi görünürlük süresini yakından izledi (Tablo~\ref{tab:visibility}, Şekil~\ref{fig:visibility}): 5~s için ortanca \val{visibility.vt5.sweep1.median}~s, 40~s için \val{visibility.vt40.sweep1.median}~s. 20~s düzeyindeki en uzun değer (\val{visibility.vt20.sweep1.max}~s) Denklem~\ref{eq:recovery}'in sınırını biraz aşar: denklem yeniden teslimi verir, ölçülen süre ise yeniden yürütmeyi de kapsar ve o koşuda yazma duraklamıştı. Tarama ayarları varsayılan bırakıldığında, görünürlük süresi yine 10~s iken ortanca \val{visibility.vt10.sweep100.median}~s'ye çıktı (\val{visibility.vt10.sweep100.min}--\val{visibility.vt10.sweep100.max}~s). Bir koşunun hedefleri aynı taramayla döndüğünden burada on bağımsız gözlem vardır; koşu ortancaları \val{visibility.vt10.sweep100.run_medians}~s'dir. Yalnızca \code{visibility\_timeout} değerini küçültmek kurtarmayı aynı oranda hızlandırmaz.
 
 \begin{table}[t]
 \caption{E1: K2, S1--F2'de kurtarma süresi. Süreler hedef düzeyindedir.}

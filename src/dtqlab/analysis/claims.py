@@ -70,6 +70,11 @@ def main_claims(summary: pd.DataFrame, load: pd.DataFrame, leftovers: pd.DataFra
     ]
 
 
+def remeasured_claims(table: pd.DataFrame) -> list[Claim]:
+    same = all((table[f"{c}_first"] == table[f"{c}_final"]).all() for c in ("completed", "multi", "duplicate"))
+    return [Claim("Deney ortamı", "Yinelenen koşularda sonuç sayıları ilk ölçümle aynı", bool(same))]
+
+
 def visibility_claims(table: pd.DataFrame) -> list[Claim]:
     fast = table[table["sweep_s"] == 1].sort_values("visibility_timeout_s")
     slow = table[table["sweep_s"] == 100].iloc[0]

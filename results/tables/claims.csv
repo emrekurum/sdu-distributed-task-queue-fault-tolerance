@@ -18,6 +18,7 @@ Sonuçlar,F2 kurtarması F1'den beş kattan fazla uzun,True
 Sonuçlar,F2 kurtarması 11 s'yi aşmıyor,True
 Sonuçlar,F2'de K0'ın en yavaş arka plan işi K1'in yaklaşık üç katı,True
 Sonuçlar,Pencere sonunda broker'da hedef mesaj kalmadı,True
+Deney ortamı,Yinelenen koşularda sonuç sayıları ilk ölçümle aynı,True
 E1,Bütün hedefler kurtarıldı,True
 E1,Süre visibility timeout ile artıyor,True
 E1,1 s taramada ek bekleme 2 s'nin altında,True

@@ -1,6 +1,6 @@
 \section{Discussion (Tartışma)}
 \subsection{Hipotezlerin değerlendirilmesi}
-\textbf{H1 kısmen desteklendi, sınırı da ortaya çıktı.} Geç ACK konteyner kaybında işleri kurtardı, fakat çocuk süreç kaybında tek başına hiçbir fark yaratmadı. İki ayar farklı arızalara karşılık geliyor: \code{acks\_late} ana sürecin de öldüğü durumda, \code{reject\_on\_worker\_lost} ise ana sürecin hayatta kaldığı durumda belirleyici. ``Geç ACK açık, o hâlde iş kaybolmaz'' düşüncesi bu düzenekte yanlıştır.
+\textbf{H1 kısmen desteklendi, sınırı da ortaya çıktı.} Geç ACK konteyner kaybında işleri kurtardı, fakat çocuk süreç kaybında tek başına hiçbir fark yaratmadı. Hipotezdeki ``başka bir worker tarafından'' koşulu da yalnızca konteyner kaybında tam karşılandı; çocuk süreç kaybında işlerin yaklaşık yarısını A'nın kendisi geri aldı. İki ayar farklı arızalara karşılık geliyor: \code{acks\_late} ana sürecin de öldüğü durumda, \code{reject\_on\_worker\_lost} ise ana sürecin hayatta kaldığı durumda belirleyici. ``Geç ACK açık, o hâlde iş kaybolmaz'' düşüncesi bu düzenekte yanlıştır.
 
 \textbf{H2 ölçülen sınırlar içinde desteklendi.} Atomik korumayla hiçbir koşuda çift satır oluşmadı ve yarış deneyi bunun yalnızca zamanlama şansı olmadığını gösterdi. Bu sonuç tek bir PostgreSQL tablosu içindir.
 
