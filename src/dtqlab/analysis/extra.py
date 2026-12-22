@@ -28,6 +28,7 @@ def visibility_table(jobs: pd.DataFrame) -> pd.DataFrame:
                 "min": times.min(),
                 "max": times.max(),
                 "median_excess": (times - timeout).median(),
+                "run_medians": sorted(part.groupby("run_id")["recovery_s"].median().round(1)),
             }
         )
     return pd.DataFrame(rows)
@@ -36,7 +37,7 @@ def visibility_table(jobs: pd.DataFrame) -> pd.DataFrame:
 def visibility_tex(table: pd.DataFrame) -> str:
     return (
         "\n".join(
-            f"{r.visibility_timeout_s} & {tr(r.sweep_s, 0)} & {tr(r.window_s, 0)} & {r.recovered}/{r.targets} & "
+            f"{r.visibility_timeout_s} & {tr(r.sweep_s, 0)} & {tr(r.window_s, 0)} & {r.runs} & {r.recovered}/{r.targets} & "
             f"{tr(r.median, 1)} & {tr(r.min, 1)}--{tr(r.max, 1)}\\\\"
             for r in table.itertuples()
         )

@@ -3,7 +3,7 @@
 from itertools import product
 
 import numpy as np
-from scipy.stats import beta
+from scipy.stats import beta, t
 
 
 def clopper_pearson(successes: int, trials: int, level: float = 0.95) -> tuple[float, float]:
@@ -34,6 +34,16 @@ def bootstrap_mean(values, *, level: float = 0.95, draws: int = 10_000, seed: in
     index = np.random.default_rng(seed).integers(0, len(data), size=(draws, len(data)))
     tail = (1 - level) / 2
     return tuple(float(q) for q in np.quantile(data[index].mean(axis=1), [tail, 1 - tail]))
+
+
+def paired_mean_interval(differences, level: float = 0.95) -> tuple[float, float]:
+    """Eşleştirilmiş farkların ortalaması için t aralığı; sürekli ölçümlerde kullanılır."""
+    d = np.asarray(differences, float)
+    d = d[~np.isnan(d)]
+    if len(d) < 2:
+        return (np.nan, np.nan)
+    half = float(t.ppf((1 + level) / 2, len(d) - 1) * d.std(ddof=1) / np.sqrt(len(d)))
+    return (float(d.mean()) - half, float(d.mean()) + half)
 
 
 def sign_flip_p(differences) -> float:

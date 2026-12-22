@@ -3,7 +3,14 @@
 import numpy as np
 import pandas as pd
 
-from dtqlab.analysis.stats import clopper_pearson, cluster_bootstrap_ratio, holm, sign_flip_p
+from dtqlab.analysis.load import Campaign
+from dtqlab.analysis.stats import (
+    clopper_pearson,
+    cluster_bootstrap_ratio,
+    holm,
+    paired_mean_interval,
+    sign_flip_p,
+)
 from dtqlab.analysis.style import tr
 
 CONFIGS = ["K0", "K1", "K2", "K3", "K4"]
@@ -103,6 +110,7 @@ def paired_tests(runs: pd.DataFrame) -> pd.DataFrame:
     for question, condition, metric, treated, base, label in PAIRS:
         wide = data[data["condition"] == condition].pivot(index="repeat", columns="config", values=metric)
         difference = (wide[treated] - wide[base]).dropna()
+        low, high = paired_mean_interval(difference)
         rows.append(
             {
                 "question": question,
@@ -115,6 +123,8 @@ def paired_tests(runs: pd.DataFrame) -> pd.DataFrame:
                 "treated_mean": wide[treated].mean(),
                 "base_mean": wide[base].mean(),
                 "difference": difference.mean(),
+                "difference_low": low,
+                "difference_high": high,
                 "p": sign_flip_p(difference),
             }
         )
@@ -126,11 +136,15 @@ def paired_tests(runs: pd.DataFrame) -> pd.DataFrame:
 def paired_tests_tex(table: pd.DataFrame) -> str:
     lines = []
     for r in table.itertuples():
-        digits = 0 if r.metric.endswith("share") else 2
+        share = r.metric.endswith("share")
+        digits = 0 if share else 2
+        interval = (
+            "" if share else f" [{signed(r.difference_low, digits)}; {signed(r.difference_high, digits)}]"
+        )
         condition = r.condition if r.condition == "S0" else f"{r.condition[:2]}--{r.condition[2:]}"
         lines.append(
             f"{r.question} & {condition} & {r.label} & {r.treated}$-${r.base} & {tr(r.base_mean, digits)} & "
-            f"{tr(r.treated_mean, digits)} & {signed(r.difference, digits)} & {p_text(r.p)} & {p_text(r.p_holm)}\\\\"
+            f"{tr(r.treated_mean, digits)} & {signed(r.difference, digits)}{interval} & {p_text(r.p)} & {p_text(r.p_holm)}\\\\"
         )
     return "\n".join(lines) + "\n"
 
@@ -144,6 +158,30 @@ def signed(value: float, digits: int) -> str:
 
 def p_text(p: float) -> str:
     return "NA" if np.isnan(p) else tr(p, 3)
+
+
+def broker_leftovers(data: Campaign) -> pd.DataFrame:
+    """İzleme penceresi bittiğinde broker'da kalan hedef mesajlar: teslim edilmiş ya da kuyrukta."""
+    ends = data.events[data.events["event"] == "observation_ended"].set_index("run_id")["details"]
+    targets = data.manifest[data.manifest["is_target"]].groupby("run_id")["task_id"].agg(set)
+    rows = [
+        {
+            "run_id": run_id,
+            "unacked": len(tasks & set(ends[run_id]["unacked"])),
+            "queued": len(tasks & set(ends[run_id]["queued"])),
+            "targets": len(tasks),
+        }
+        for run_id, tasks in targets.items()
+    ]
+    merged = pd.DataFrame(rows).merge(data.runs, on="run_id")
+    return merged.groupby(["condition", "config"])[["targets", "unacked", "queued"]].sum().reset_index()
+
+
+def kill_confirmation(data: Campaign) -> pd.DataFrame:
+    """Arıza komutu ile ölümün teyidi arasındaki süre (s): sıfır anının belirsizliği."""
+    faults = data.events[data.events["event"] == "fault_applied"].merge(data.runs, on="run_id")
+    faults["lag_s"] = (faults["details"].map(lambda d: d["confirmed_mono"]) - faults["mono_ns"]) / 1e9
+    return faults.groupby("fault_type")["lag_s"].agg(["count", "median", "max"]).reset_index()
 
 
 def load_summary(runs: pd.DataFrame) -> pd.DataFrame:

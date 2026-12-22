@@ -45,5 +45,7 @@ def fault_values(values: Values, summary: pd.DataFrame, load: pd.DataFrame, test
     for r in tests.itertuples():
         key = f"test.{r.condition}.{r.metric}.{r.treated}-{r.base}"
         values.number(f"{key}.diff", r.difference, 2)
+        values.number(f"{key}.low", r.difference_low, 2)
+        values.number(f"{key}.high", r.difference_high, 2)
         values.number(f"{key}.p", r.p, 3)
         values.number(f"{key}.p_holm", r.p_holm, 3)

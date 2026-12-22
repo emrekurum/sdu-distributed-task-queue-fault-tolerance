@@ -44,18 +44,18 @@ K0 ve S2--F1'deki K1 çift kayıt üretmedi. Bunun nedeni koruma değil, işin h
 \subsection{AS3: Atomik korumanın etkisi ve maliyeti}
 Atomik koruma açıkken hiçbir koşulda çift kayıt oluşmadı. S2--F2'de K3 ve K4'ün bütün hedefleri B tarafından yeniden yürütüldü (\val{S2F2.K3.by_b}/\val{S2F2.K3.targets} ve \val{S2F2.K4.by_b}/\val{S2F2.K4.targets}), fakat B hiç yeni satır yazmadı. Koruma yeniden yürütmeyi değil, yeniden yürütmenin kalıcı etkisini engeller.
 
-Maliyet S0'da, aynı bloktaki koşular eşleştirilerek ölçüldü (Şekil~\ref{fig:write}, Tablo~\ref{tab:tests}). Yazma süresindeki ortalama fark K3$-$K2 için \val{test.S0.write_ms.K3-K2.diff}~ms (Holm düzeltmeli $p=\val{test.S0.write_ms.K3-K2.p_holm}$), K4$-$K1 için \val{test.S0.write_ms.K4-K1.diff}~ms ($p=\val{test.S0.write_ms.K4-K1.p_holm}$) oldu.
+Maliyet S0'da, aynı bloktaki koşular eşleştirilerek ölçüldü (Şekil~\ref{fig:write}, Tablo~\ref{tab:tests}). Yazma süresindeki ortalama fark K3$-$K2 için \val{test.S0.write_ms.K3-K2.diff}~ms (\%95 GA \val{test.S0.write_ms.K3-K2.low}--\val{test.S0.write_ms.K3-K2.high}; Holm düzeltmeli $p=\val{test.S0.write_ms.K3-K2.p_holm}$), K4$-$K1 için \val{test.S0.write_ms.K4-K1.diff}~ms (\%95 GA \val{test.S0.write_ms.K4-K1.low}--\val{test.S0.write_ms.K4-K1.high}; $p=\val{test.S0.write_ms.K4-K1.p_holm}$) oldu.
 %MALIYET-YORUM
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{generated/fig_write_cost}
-\caption{S0'da koşu başına ortanca yazma süresi (INSERT ve commit). Çizgiler aynı tekrar bloğunu bağlar, yatay çizgi ortancadır.}
+\caption{S0'da koşu başına ortanca yazma süresi. Süre INSERT, commit ve aradaki gözlem kaydını kapsar; gözlem kaydının payı bütün yapılandırmalarda ortaktır. Çizgiler aynı tekrar bloğunu bağlar, yatay çizgi ortancadır.}
 \label{fig:write}
 \end{figure}
 
 \begin{table*}[t]
-\caption{Eşleştirilmiş karşılaştırmalar (10 blok). Fark, ilk yapılandırma eksi ikinci yapılandırmadır. $p$: tam işaret değiştirme testi; $p_{\mathrm{Holm}}$: 13 test için düzeltilmiş değer. Oranlar yüzdedir.}
+\caption{Eşleştirilmiş karşılaştırmalar (10 blok). Fark, ilk yapılandırma eksi ikinci yapılandırmadır; köşeli ayraç \%95 eşleştirilmiş t aralığıdır. $p$: tam işaret değiştirme testi; $p_{\mathrm{Holm}}$: 13 test için düzeltilmiş değer. Oranlar yüzdedir.}
 \centering\footnotesize
 \begin{tabular}{@{}lllcccccc@{}}
 \toprule
@@ -88,7 +88,7 @@ Arıza anında A'da çalışmayan işler de etkilenebilir (Tablo~\ref{tab:load},
 \end{figure}
 
 \begin{table}[t]
-\caption{Arka plan yükü. Sayımlar on koşunun toplamı, süreler (s) ve iş hacmi (iş/s) koşu değerlerinin ortancasıdır.}
+\caption{Arka plan yükü. Sayımlar on koşunun toplamı, süreler (s) ve iş hacmi (iş/s) koşu değerlerinin ortancasıdır. K0'ın F2'deki düşük hacmi bütün işlerin yavaşlamasından değil, görünürlük süresini bekleyen dört işten kaynaklanır.}
 \centering\scriptsize\setlength{\tabcolsep}{2.6pt}
 \begin{tabular}{@{}llcccrrrr@{}}
 \toprule
@@ -100,14 +100,14 @@ Koşul & Kod & Tamam. & Çoklu & Çift & p50 & p95 & En çok & Hacim\\
 \end{table}
 
 \subsection{E1: Görünürlük süresi ve tarama periyodu}
-Tarama yaklaşık 1~s'de bir yapıldığında kurtarma süresi görünürlük süresini yakından izledi (Tablo~\ref{tab:visibility}, Şekil~\ref{fig:visibility}): 5~s için ortanca \val{visibility.vt5.sweep1.median}~s, 40~s için \val{visibility.vt40.sweep1.median}~s. Tarama ayarları varsayılan bırakıldığında, görünürlük süresi yine 10~s iken ortanca \val{visibility.vt10.sweep100.median}~s'ye çıktı (\val{visibility.vt10.sweep100.min}--\val{visibility.vt10.sweep100.max}~s). Yalnızca \code{visibility\_timeout} değerini küçültmek kurtarmayı aynı oranda hızlandırmaz.
+Tarama yaklaşık 1~s'de bir yapıldığında kurtarma süresi görünürlük süresini yakından izledi (Tablo~\ref{tab:visibility}, Şekil~\ref{fig:visibility}): 5~s için ortanca \val{visibility.vt5.sweep1.median}~s, 40~s için \val{visibility.vt40.sweep1.median}~s. Tarama ayarları varsayılan bırakıldığında, görünürlük süresi yine 10~s iken ortanca \val{visibility.vt10.sweep100.median}~s'ye çıktı (\val{visibility.vt10.sweep100.min}--\val{visibility.vt10.sweep100.max}~s). Bir koşunun hedefleri aynı taramayla döndüğünden burada on bağımsız gözlem vardır; koşu ortancaları \val{visibility.vt10.sweep100.run_medians}~s'dir. Yalnızca \code{visibility\_timeout} değerini küçültmek kurtarmayı aynı oranda hızlandırmaz.
 
 \begin{table}[t]
-\caption{E1: K2, S1--F2'de kurtarma süresi. Her düzeyde beş koşu.}
-\centering\footnotesize
-\begin{tabular}{@{}rrrccc@{}}
+\caption{E1: K2, S1--F2'de kurtarma süresi. Süreler hedef düzeyindedir.}
+\centering\scriptsize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}rrrcccc@{}}
 \toprule
-\makecell{Timeout\\(s)} & \makecell{Tarama\\(s)} & \makecell{Pencere\\(s)} & \makecell{Kurtarılan\\hedef} & \makecell{Ortanca\\(s)} & \makecell{En az--en çok\\(s)}\\
+\makecell{Timeout\\(s)} & \makecell{Tarama\\(s)} & \makecell{Pencere\\(s)} & Koşu & \makecell{Kurtarılan\\hedef} & \makecell{Ortanca\\(s)} & \makecell{En az--en çok\\(s)}\\
 \midrule
 \input{generated/visibility}
 \bottomrule

@@ -6,9 +6,17 @@ from pathlib import Path
 import pandas as pd
 
 from dtqlab.analysis import extra, figures, tables
+from dtqlab.analysis.claims import (
+    Claim,
+    backlog_claims,
+    main_claims,
+    race_claims,
+    retry_claims,
+    visibility_claims,
+)
 from dtqlab.analysis.load import Campaign, load_campaign
 from dtqlab.analysis.metrics import job_table, outcome_class, run_table
-from dtqlab.analysis.style import plt
+from dtqlab.analysis.style import plt, tr
 from dtqlab.analysis.values import Values, campaign_values, fault_values
 
 
@@ -19,6 +27,7 @@ class Output:
         self.csv = results / "tables"
         self.figures = results / "figures"
         self.tex = paper / "generated"
+        self.claims: list[Claim] = []
         for folder in (self.csv, self.figures, self.tex):
             folder.mkdir(parents=True, exist_ok=True)
 
@@ -56,6 +65,11 @@ def build_report(results: Path, paper: Path) -> None:
         build(out, values, data, jobs)
         print(f"{name}: {len(data.runs)} geçerli koşu işlendi")
     out.text("values", values.to_tex())
+    out.table("claims", pd.DataFrame(out.claims))
+    failed = [c.text for c in out.claims if not c.holds]
+    print(f"iddia denetimi: {len(out.claims) - len(failed)}/{len(out.claims)} tuttu")
+    if failed:
+        raise SystemExit("Makaledeki şu yargılar veriyle uyuşmuyor:\n  " + "\n  ".join(failed))
 
 
 def _pilot(out: Output, _: Values, __: Campaign, jobs: pd.DataFrame) -> None:
@@ -76,6 +90,14 @@ def _main(out: Output, values: Values, data: Campaign, jobs: pd.DataFrame) -> No
     out.table("main_outcome_classes", _outcome_classes(jobs))
     out.table("main_workers", _worker_shares(data))
     fault_values(values, summary, load, tests)
+    leftovers, lag = tables.broker_leftovers(data), tables.kill_confirmation(data)
+    out.table("main_broker_leftovers", leftovers)
+    out.table("main_kill_confirmation", lag)
+    values.number("leftover.total", leftovers["unacked"].sum() + leftovers["queued"].sum())
+    for r in lag.itertuples():
+        values.number(f"lag.{r.fault_type}.median", r.median, 2)
+        values.number(f"lag.{r.fault_type}.max", r.max, 2)
+    out.claims += main_claims(summary, load, leftovers)
     out.figure("fig_outcomes", figures.outcomes(runs))
     out.figure("fig_recovery", figures.recovery(jobs, data.runs["visibility_timeout_s"].iloc[0]))
     out.figure("fig_latency", figures.background_latency(runs))
@@ -118,6 +140,8 @@ def _visibility(out: Output, values: Values, _: Campaign, jobs: pd.DataFrame) ->
         key = f"visibility.vt{r.visibility_timeout_s}.sweep{r.sweep_s:.0f}"
         for column in ("median", "min", "max", "median_excess"):
             values.number(f"{key}.{column}", getattr(r, column), 1)
+        values[f"{key}.run_medians"] = "; ".join(tr(m, 1) for m in r.run_medians)
+    out.claims += visibility_claims(table)
     out.figure("fig_visibility", figures.visibility(jobs))
 
 
@@ -128,6 +152,7 @@ def _backlog(out: Output, values: Values, _: Campaign, jobs: pd.DataFrame) -> No
         values.number(f"backlog.n{r.waiting}.queued", r.queued_median)
         for column in ("median", "min", "max"):
             values.number(f"backlog.n{r.waiting}.{column}", getattr(r, column), 2)
+    out.claims += backlog_claims(table)
     out.figure("fig_backlog", figures.backlog(jobs))
 
 
@@ -142,12 +167,14 @@ def _retry(out: Output, values: Values, _: Campaign, jobs: pd.DataFrame) -> None
         values.number(f"{key}.duplicate_pct", 100 * r.duplicate / r.jobs, 1)
         values.number(f"{key}.finish_p50", r.finish_p50, 1)
         values.number(f"{key}.finish_p95", r.finish_p95, 1)
+    out.claims += retry_claims(table)
     out.figure("fig_retry", figures.retry(jobs))
 
 
 def _race(out: Output, values: Values, data: Campaign, jobs: pd.DataFrame) -> None:
     table = extra.race_table(data, jobs)
     out.table("race", table, extra.race_tex(table))
+    out.claims += race_claims(table)
     for r in table.itertuples():
         for column in (
             "pairs",
