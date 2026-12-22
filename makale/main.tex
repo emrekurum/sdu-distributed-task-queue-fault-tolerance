@@ -1,0 +1,54 @@
+\documentclass[conference,a4paper]{IEEEtran}
+% Derleme: latexmk -xelatex main.tex  (bkz. depo kökündeki README)
+\usepackage{fontspec}
+\setmainfont{Liberation Serif}
+\setsansfont{Noto Sans}
+\setmonofont[Scale=0.86]{Liberation Mono}
+\usepackage[turkish,shorthands=off]{babel}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,makecell,multirow}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes,calc,fit}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{balance}
+\setlist[itemize]{leftmargin=*,topsep=2pt,itemsep=1pt}
+\setlist[enumerate]{leftmargin=*,topsep=2pt,itemsep=1pt}
+\renewcommand\IEEEkeywordsname{Anahtar kelimeler}
+\newcommand{\eng}[1]{\textit{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+% Metindeki ölçüm değerleri elle yazılmaz; analiz betiğinin ürettiği dosyadan okunur.
+\newcommand{\defval}[2]{\expandafter\gdef\csname val@#1\endcsname{#2}}
+\newcommand{\val}[1]{\ifcsname val@#1\endcsname\csname val@#1\endcsname\else
+  \PackageError{dtqlab}{Tanimsiz deger: #1}{}\fi}
+\input{generated/values}
+\hypersetup{pdftitle={Dağıtık Görev Kuyruklarında Worker Arızaları ve Görev Kurtarma},pdfauthor={Emre Kurum}}
+
+\title{Dağıtık Görev Kuyruklarında Worker Arızaları ve Görev Kurtarma:\\Celery--Redis Üzerinde Deneysel Bir Araştırma}
+\author{\IEEEauthorblockN{Emre Kurum}
+\IEEEauthorblockA{Bilgisayar Mühendisliği Tezli Yüksek Lisans\\
+Süleyman Demirel Üniversitesi, Fen Bilimleri Enstitüsü\\
+Öğrenci No: 2530138032\\
+Dağıtık Sistemler --- 2026--2027 Güz\\
+Ders sorumlusu: Doç. Dr. Asım Sinan Yüksel}}
+
+\begin{document}
+\maketitle
+\input{sections/00-ozet}
+\input{sections/01-giris}
+\input{sections/02-literatur}
+\input{sections/03-arastirma-sorulari}
+\input{sections/04-mekanizma}
+\input{sections/05-yontem}
+\input{sections/06-deney-ortami}
+\input{sections/07-sonuclar}
+\input{sections/08-tartisma}
+\input{sections/09-gecerlilik}
+\input{sections/10-kapanis}
+\balance
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

@@ -27,6 +27,10 @@ class ObservedRequest(Request):
 
     def _record(self, event, **details):
         log_event(
-            worker_app.RUN.run_id, worker_app.WORKER_NAME, event,
-            logical_job_id=self.kwargs.get("logical_job_id"), task_id=self.id, **details,
+            worker_app.RUN.run_id,
+            worker_app.WORKER_NAME,
+            event,
+            logical_job_id=self.kwargs.get("logical_job_id"),
+            task_id=self.id,
+            **details,
         )

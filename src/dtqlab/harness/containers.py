@@ -3,9 +3,9 @@
 Yalnız bu deneyin etiketini taşıyan konteynerlere dokunulur; Docker genelinde temizlik yapılmaz.
 """
 
-import docker
 from docker.models.containers import Container
 
+import docker
 from dtqlab.config import ENDPOINTS, RunConfig
 
 LABEL = "com.dtqlab.run"
@@ -40,8 +40,17 @@ class WorkerPool:
             ENDPOINTS.image,
             entrypoint=["celery"],
             command=[
-                "-A", "dtqlab.worker.app", "worker", "-n", f"{worker}@%h", "-Q", queue,
-                "-l", "WARNING", "--without-gossip", "--without-mingle",
+                "-A",
+                "dtqlab.worker.app",
+                "worker",
+                "-n",
+                f"{worker}@%h",
+                "-Q",
+                queue,
+                "-l",
+                "WARNING",
+                "--without-gossip",
+                "--without-mingle",
             ],
             name=f"dtq-lab-{self._run.run_id}-{worker}".lower(),
             hostname=f"worker-{worker.lower()}",

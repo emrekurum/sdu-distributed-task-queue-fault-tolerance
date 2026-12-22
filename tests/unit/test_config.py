@@ -3,10 +3,7 @@ from dtqlab.harness.plans import PLANS, main, pilot
 
 
 def test_k_groups_match_the_midterm_report():
-    table = {
-        code: (c.acks_late, c.reject_on_worker_lost, c.guard is Guard.ATOMIC)
-        for code, c in QUEUE_CONFIGS.items()
-    }
+    table = {code: (c.acks_late, c.reject_on_worker_lost, c.guard is Guard.ATOMIC) for code, c in QUEUE_CONFIGS.items()}
     assert table == {
         "K0": (False, False, False),
         "K1": (True, False, False),
@@ -47,3 +44,10 @@ def test_run_config_survives_json():
 def test_all_matrix_runs_share_the_same_observation_window_and_load():
     plan = main()
     assert len({(r.observation_s, r.jobs, r.targets, r.work_ms, r.visibility_timeout_s) for r in plan}) == 1
+
+
+def test_phase_delay_is_seeded_bounded_and_varies_between_runs():
+    delays = [r.phase_delay_s for r in main()]
+    assert delays == [r.phase_delay_s for r in main()]
+    assert all(0 <= d <= 1 for d in delays)
+    assert min(delays) < 0.1 and max(delays) > 0.9

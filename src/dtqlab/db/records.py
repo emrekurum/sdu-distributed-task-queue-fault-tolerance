@@ -72,25 +72,32 @@ def register_attempt(
     started = monotonic_ns()
     connection = observation_connection()
     with connection.transaction():
-        connection.execute(
-            "SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (f"{run_id}/{logical_job_id}",)
-        )
+        connection.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (f"{run_id}/{logical_job_id}",))
         row = connection.execute(
             "INSERT INTO attempts (attempt_id, run_id, logical_job_id, attempt_no, task_id, worker, container,"
             " pid, redelivered, retries, started_mono, started_utc)"
             " SELECT %s, %s, %s, coalesce(max(attempt_no), 0) + 1, %s, %s, %s, %s, %s, %s, %s, %s"
             " FROM attempts WHERE run_id = %s AND logical_job_id = %s RETURNING attempt_no",
             (
-                attempt_id, run_id, logical_job_id, task_id, worker, container, pid, redelivered, retries,
-                started, utc_now(), run_id, logical_job_id,
+                attempt_id,
+                run_id,
+                logical_job_id,
+                task_id,
+                worker,
+                container,
+                pid,
+                redelivered,
+                retries,
+                started,
+                utc_now(),
+                run_id,
+                logical_job_id,
             ),
         ).fetchone()
     return Attempt(attempt_id, run_id, logical_job_id, task_id, row[0], worker, started)
 
 
-def insert_effect(
-    connection: psycopg.Connection, attempt: Attempt, result_hash: str, guard: Guard
-) -> bool:
+def insert_effect(connection: psycopg.Connection, attempt: Attempt, result_hash: str, guard: Guard) -> bool:
     """İş etkisini açık transaction içinde yazar; yeni satır oluştuysa True döner."""
     if guard is Guard.CHECK_THEN_INSERT:
         found = connection.execute(
@@ -108,8 +115,14 @@ def insert_effect(
     cursor = connection.execute(
         sql,
         (
-            attempt.run_id, attempt.logical_job_id, attempt.attempt_id, attempt.worker, result_hash,
-            guard is Guard.ATOMIC, monotonic_ns(), utc_now(),
+            attempt.run_id,
+            attempt.logical_job_id,
+            attempt.attempt_id,
+            attempt.worker,
+            result_hash,
+            guard is Guard.ATOMIC,
+            monotonic_ns(),
+            utc_now(),
         ),
     )
     return cursor.rowcount == 1

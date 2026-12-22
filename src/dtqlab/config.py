@@ -2,6 +2,7 @@
 
 import json
 import os
+import random
 from dataclasses import asdict, dataclass, replace
 from enum import StrEnum
 
@@ -73,6 +74,7 @@ class RunConfig:
     restore_interval_s: float = 1.0
     restore_throttle: int = 1
     barrier_timeout_s: float = 45.0
+    phase_jitter_s: float = 0.0
     retry_policy: str = "none"
     max_retries: int = 0
 
@@ -88,6 +90,15 @@ class RunConfig:
     @property
     def key_prefix(self) -> str:
         return f"dtq:{self.run_id}:"
+
+    @property
+    def phase_delay_s(self) -> float:
+        """Hedeflerin yayımı ile broker taramasının fazını koşudan koşuya değiştiren tohumlu gecikme.
+
+        Gecikme olmasaydı worker açılışı ile yayım arasındaki süre sabit kalır, tarama her koşuda
+        aynı ana denk gelir ve kurtarma süresinin yayılımı olduğundan küçük görünürdü.
+        """
+        return random.Random(f"phase/{self.run_id}/{self.seed}").uniform(0, self.phase_jitter_s)
 
     @property
     def condition(self) -> str:
@@ -115,9 +126,7 @@ class Endpoints:
     """Altyapı adresleri. Varsayılanlar compose ağındaki servis adlarıdır."""
 
     redis_url: str = os.environ.get("DTQ_REDIS_URL", "redis://redis:6379/0")
-    postgres_dsn: str = os.environ.get(
-        "DTQ_POSTGRES_DSN", "host=postgres user=dtq dbname=dtq connect_timeout=5"
-    )
+    postgres_dsn: str = os.environ.get("DTQ_POSTGRES_DSN", "host=postgres user=dtq dbname=dtq connect_timeout=5")
     network: str = os.environ.get("DTQ_NETWORK", "dtq-lab")
     image: str = os.environ.get("DTQ_IMAGE", "dtq-lab:1.0.0")
 

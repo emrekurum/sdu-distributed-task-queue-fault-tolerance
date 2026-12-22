@@ -1,0 +1,23 @@
+\begin{tikzpicture}[>=Stealth,font=\scriptsize,
+  box/.style={draw=black!60,rounded corners=2pt,align=center,minimum height=9mm,fill=black!3},
+  child/.style={draw=black!50,fill=white,minimum width=3.2mm,minimum height=3.2mm,inner sep=0pt},
+  lane/.style={draw=black!60,rounded corners=2pt,minimum width=29mm,minimum height=13mm}]
+\node[box,minimum width=19mm] (run) at (0,0) {Yürütücü\\üretici, enjektör};
+\node[box,minimum width=17mm] (redis) at (3.5,0) {Redis\\broker};
+\node[lane,fill=orange!10,draw=orange!80!black] (wa) at (7.0,1.15) {};
+\node[lane,fill=blue!5] (wb) at (7.0,-1.15) {};
+\node[anchor=north] at (wa.north) {Worker A: ana süreç};
+\node[anchor=north] at (wb.north) {Worker B: ana süreç};
+\foreach \i in {0,1,2,3}{
+  \node[child] (a\i) at (6.25+0.5*\i,0.92) {};
+  \node[child] (b\i) at (6.25+0.5*\i,-1.38) {};}
+\node[box,minimum width=20mm] (pg) at (10.6,0) {PostgreSQL\\iş etkisi, olaylar};
+\draw[->] (run) -- node[above]{görev} (redis);
+\draw[->] (redis.north east) -- (wa.west);
+\draw[->] (redis.south east) -- (wb.west);
+\draw[->] (wa.east) -- (pg.north west);
+\draw[->] (wb.east) -- (pg.south west);
+\draw[->,thick,orange!80!black] (run.north) |- node[above,pos=0.72,black]{\code{SIGKILL}: F1 çocuk süreç, F2 konteyner} (7.0,2.45) -- (wa.north);
+\draw[->,dashed,black!55] (run.south) |- node[below,pos=0.75]{bağımsız kanıt: \code{unacked} kaydı, kalıcı satır sayısı, süreç kimliği} (10.6,-2.35) -- (pg.south);
+\draw[->,dashed,black!55] (3.5,-2.35) -- (redis.south);
+\end{tikzpicture}

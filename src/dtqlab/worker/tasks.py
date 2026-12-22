@@ -89,10 +89,14 @@ def _hold_if_target(attempt: Attempt, is_target: bool, point: FaultPoint) -> Non
 
 def _raise_if_dependency_down(attempt: Attempt, params: dict) -> None:
     """Bağımlılık, işin ilk denemesinden itibaren `outage_ms` boyunca yanıt vermiyormuş gibi davranır."""
-    first = observation_connection().execute(
-        "SELECT started_mono FROM attempts WHERE run_id = %s AND logical_job_id = %s AND attempt_no = 1",
-        (attempt.run_id, attempt.logical_job_id),
-    ).fetchone()[0]
+    first = (
+        observation_connection()
+        .execute(
+            "SELECT started_mono FROM attempts WHERE run_id = %s AND logical_job_id = %s AND attempt_no = 1",
+            (attempt.run_id, attempt.logical_job_id),
+        )
+        .fetchone()[0]
+    )
     if monotonic_ns() - first < params["outage_ms"] * 1_000_000:
         raise TransientDependencyError("geçici kesinti")
 

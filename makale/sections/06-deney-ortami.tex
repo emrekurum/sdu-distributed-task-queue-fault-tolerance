@@ -1,0 +1,33 @@
+\section{Experimental Setup (Deney Ortamı)}
+\subsection{Donanım ve yazılım}
+Deneyler AMD Ryzen 5 5600 işlemcili, 32~GB bellekli bir Windows 11 bilgisayarda, WSL~2 üzerindeki Docker Engine 29.9.3 ile yapıldı. Docker sanal makinesine 12 mantıksal çekirdek ve yaklaşık 6~GB bellek ayrılmıştı. Python 3.13.18, Celery 5.7.0, Kombu 5.7.0, billiard 4.3.2, redis-py 8.2.1, Redis 8.8.6 ve PostgreSQL 18.7 kullanıldı. Sürümler sabitlendi ve her koşunun kaydına çalışan worker'dan okunarak yazıldı.
+
+Deney kendi Compose projesi, ağı ve veri birimiyle yalıtıldı. Worker konteynerleri her koşuda yeniden açıldı. Koşu bitiminde yalnızca o koşunun önekini taşıyan Redis anahtarları silindi.
+
+\begin{table}[t]
+\caption{Ana deneyin sabit parametreleri.}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}Xl@{}}
+\toprule
+Parametre & Değer\\
+\midrule
+Koşu başına iş (hedef + arka plan) & 300 (4 + 296)\\
+Koşul başına bağımsız tekrar & 10\\
+Worker / süreç / \eng{prefetch} çarpanı & 2 / 4 / 1\\
+Yapay işlem süresi & 40 ms\\
+\code{visibility\_timeout} & 10 s\\
+Tarama aralığı $\times$ seyreltme & 1 s $\times$ 1\\
+Arızadan sonra izleme & 20 s\\
+Uygulama retry'ı ve sonuç arka ucu & kapalı\\
+\bottomrule
+\end{tabularx}
+\label{tab:params}
+\end{table}
+
+\subsection{İzleme penceresinin seçimi}
+Denklem~\ref{eq:recovery}'e göre 10~s görünürlük süresi ve yaklaşık 1~s tarama ile konteyner kaybında yeniden teslim en geç 11~s dolayında beklenir. 20~s'lik pencere buna yaklaşık iki kat pay bırakır ve bütün koşullarda aynıdır. Yine de bu pencere sonsuz değildir; sonuç görülmeyen işler için ``kayboldu'' yerine ``20~s içinde tamamlanmadı'' denildi ve pencere sonunda mesajın broker'da kalıp kalmadığına ayrıca bakıldı.
+
+\subsection{Testler, pilot ve ana deney}
+Düzenek ölçümden önce otomatik testlerle sınandı. Birim testleri yapılandırma tablosunu, iş listesini, geçerlilik ölçütlerini, kontrol noktasını, metrikleri ve istatistik fonksiyonlarını kapsar. Entegrasyon testleri gerçek Redis, PostgreSQL ve worker konteynerleriyle çalışır: geri alma, kalıcı commit, aynı işin eşzamanlı iki denemesi, farklı koşuların ayrılması, F1 ve F2 altında dokuz senaryo, yeniden açılan A'nın kendi görevini geri aldığı durum ve başka projelerin Redis anahtarlarına dokunulmadığı.
+
+Pilot 25 koşul, 3 tekrar ve koşu başına 50 işle yapıldı: \val{pilot.runs} geçerli, \val{pilot.invalid} geçersiz koşu. Pilotun amacı oran yayımlamak değil, ölçüm aracını sınamaktı. Ana deney 10 tekrar bloğundan oluştu; her blok 25 koşulun tamamını, bloğa özgü tohumla karıştırılmış sırada içerdi. Toplam \val{main.runs} geçerli koşuda \val{main.jobs} mantıksal iş, \val{main.attempts} yürütme denemesi ve \val{main.events} olay kaydedildi; \val{main.invalid} koşu geçersiz sayıldı. Arızalı koşullarda doğrulanmış hedef iş sayısı koşul başına 40'tır.

@@ -71,8 +71,10 @@ class Runner:
         self.workers.start("A", self.run.queue)
         self.workers.start("B", self.run.idle_queue if holds_targets else self.run.queue)
         self._wait_for(
-            lambda: self._count("SELECT count(DISTINCT source) FROM events WHERE run_id = %s AND event ="
-                                " 'worker_ready'") == 2,
+            lambda: (
+                self._count("SELECT count(DISTINCT source) FROM events WHERE run_id = %s AND event = 'worker_ready'")
+                == 2
+            ),
             timeout_s=40,
             problem="worker'lar hazır olmadı",
         )
@@ -84,6 +86,8 @@ class Runner:
             self._publish(self.jobs)
             self._event("observation_started")
             return
+        time.sleep(self.run.phase_delay_s)
+        self._event("phase_delay_applied", seconds=self.run.phase_delay_s)
         targets = [j for j in self.jobs if j.is_target]
         self._publish(targets)
         self._wait_for_targets(len(targets))
@@ -112,15 +116,26 @@ class Runner:
                     producer=producer,
                 )
         for job, at in stamps:
-            log_event(self.run.run_id, SOURCE, "published", logical_job_id=job.logical_job_id,
-                      task_id=job.task_id, mono_ns=at)
+            log_event(
+                self.run.run_id,
+                SOURCE,
+                "published",
+                logical_job_id=job.logical_job_id,
+                task_id=job.task_id,
+                mono_ns=at,
+            )
 
     def _wait_for_targets(self, count: int) -> None:
         event = "ack_sent" if self.run.fault_point is FaultPoint.NONE else "barrier_reached"
         self._wait_for(
-            lambda: self._count(
-                "SELECT count(DISTINCT logical_job_id) FROM events WHERE run_id = %s AND event = %s"
-                " AND source = 'A' AND logical_job_id IS NOT NULL", event) >= count,
+            lambda: (
+                self._count(
+                    "SELECT count(DISTINCT logical_job_id) FROM events WHERE run_id = %s AND event = %s"
+                    " AND source = 'A' AND logical_job_id IS NOT NULL",
+                    event,
+                )
+                >= count
+            ),
             timeout_s=20,
             problem=f"hedef görevler Worker A'da '{event}' aşamasına ulaşmadı",
         )
@@ -140,8 +155,9 @@ class Runner:
         self._event("worker_b_consuming")
 
     def _inject_fault(self) -> None:
-        evidence = self._collect_evidence()
-        self._event("fault_evidence", targets=as_details(evidence))
+        state = self.broker.state()
+        evidence = self._collect_evidence(state.unacked)
+        self._event("fault_evidence", targets=as_details(evidence), queued=len(state.queued))
         problems = check_before_fault(self.run, evidence)
         if problems:
             raise RunInvalid("; ".join(problems))
@@ -151,47 +167,71 @@ class Runner:
         else:
             applied = commanded
             self.workers.kill_container("A")
-        log_event(self.run.run_id, SOURCE, "fault_applied", mono_ns=applied, type=self.run.fault_type.value,
-                  confirmed_mono=monotonic_ns())
+        log_event(
+            self.run.run_id,
+            SOURCE,
+            "fault_applied",
+            mono_ns=applied,
+            type=self.run.fault_type.value,
+            confirmed_mono=monotonic_ns(),
+        )
         self._event("observation_started", mono_ns=applied)
 
-    def _collect_evidence(self) -> list[TargetEvidence]:
-        unacked = self.broker.state().unacked
-        rows = observation_connection().execute(
-            "SELECT a.logical_job_id, a.worker, a.pid, a.task_id::text,"
-            " (SELECT count(*) FROM effects e WHERE e.run_id = a.run_id AND e.logical_job_id = a.logical_job_id)"
-            " FROM attempts a JOIN events v ON v.attempt_id = a.attempt_id AND v.event = 'barrier_reached'"
-            " WHERE a.run_id = %s AND a.attempt_no = 1 ORDER BY a.logical_job_id",
-            (self.run.run_id,),
-        ).fetchall()
+    def _collect_evidence(self, unacked: frozenset[str]) -> list[TargetEvidence]:
+        rows = (
+            observation_connection()
+            .execute(
+                "SELECT a.logical_job_id, a.worker, a.pid, a.task_id::text,"
+                " (SELECT count(*) FROM effects e WHERE e.run_id = a.run_id AND e.logical_job_id = a.logical_job_id)"
+                " FROM attempts a JOIN events v ON v.attempt_id = a.attempt_id AND v.event = 'barrier_reached'"
+                " WHERE a.run_id = %s AND a.attempt_no = 1 ORDER BY a.logical_job_id",
+                (self.run.run_id,),
+            )
+            .fetchall()
+        )
         return [TargetEvidence(job, worker, pid, task in unacked, count) for job, worker, pid, task, count in rows]
 
     # -- izleme ----------------------------------------------------------------------------
 
     def _observe(self) -> None:
-        started = observation_connection().execute(
-            "SELECT mono_ns FROM events WHERE run_id = %s AND event = 'observation_started'", (self.run.run_id,)
-        ).fetchone()[0]
+        started = (
+            observation_connection()
+            .execute(
+                "SELECT mono_ns FROM events WHERE run_id = %s AND event = 'observation_started'",
+                (self.run.run_id,),
+            )
+            .fetchone()[0]
+        )
         deadline = started + int(self.run.observation_s * 1e9)
         time.sleep(max(0.0, (deadline - monotonic_ns()) / 1e9))
         state = self.broker.state()
         a_running = self.workers.is_running("A")
         b_running = self.workers.is_running("B")
-        self._event("observation_ended", mono_ns=deadline, unacked=sorted(state.unacked), queued=list(state.queued),
-                    worker_a_running=a_running, worker_b_running=b_running)
+        self._event(
+            "observation_ended",
+            mono_ns=deadline,
+            unacked=sorted(state.unacked),
+            queued=list(state.queued),
+            worker_a_running=a_running,
+            worker_b_running=b_running,
+        )
         if not b_running:
             self._problems.append("Worker B izleme sırasında durdu")
         if self.run.fault_type is not FaultType.NONE:
             self._problems += check_after_fault(self.run, self._late_target_events(), a_running)
 
     def _late_target_events(self) -> list[tuple[str, str]]:
-        return observation_connection().execute(
-            "SELECT v.logical_job_id, v.event FROM events v JOIN attempts a USING (attempt_id)"
-            " JOIN manifest m ON m.run_id = a.run_id AND m.task_id = a.task_id AND m.is_target"
-            " JOIN events f ON f.run_id = v.run_id AND f.event = 'fault_applied'"
-            " WHERE v.run_id = %s AND a.attempt_no = 1 AND v.mono_ns > f.mono_ns",
-            (self.run.run_id,),
-        ).fetchall()
+        return (
+            observation_connection()
+            .execute(
+                "SELECT v.logical_job_id, v.event FROM events v JOIN attempts a USING (attempt_id)"
+                " JOIN manifest m ON m.run_id = a.run_id AND m.task_id = a.task_id AND m.is_target"
+                " JOIN events f ON f.run_id = v.run_id AND f.event = 'fault_applied'"
+                " WHERE v.run_id = %s AND a.attempt_no = 1 AND v.mono_ns > f.mono_ns",
+                (self.run.run_id,),
+            )
+            .fetchall()
+        )
 
     # -- yardımcılar -----------------------------------------------------------------------
 

@@ -30,3 +30,4 @@ __pycache__/
 # Deneme çıktıları
 results/_smoke/
 *.part
+.tmp/

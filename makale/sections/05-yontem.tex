@@ -1,0 +1,90 @@
+\section{Methodology (Yöntem)}
+\subsection{Yapılandırmalar ve arıza koşulları}
+Ara rapordaki beş yapılandırma aynen uygulandı (Tablo~\ref{tab:configs}). Her biri bir arızasız kontrol ve dört arıza koşuluyla çalıştırıldı; toplam $5\times(1+2\times 2)=25$ koşul oluştu. \textbf{S1}, iş kaydı yazıldıktan sonra fakat transaction commit edilmeden önceki andır. \textbf{S2}, commit tamamlandıktan sonra ve görev fonksiyonu dönmeden önceki andır. \textbf{F1}'de hedef görevi yürüten çocuk süreçler, \textbf{F2}'de Worker A konteynerinin tamamı \code{SIGKILL} ile durduruldu. Ara raporda S3 olarak adlandırılan ``uzun izleme'' ayrı bir arıza değildir; S1 ve S2 koşularının izleme penceresiyle karşılandı ve ayrıca sayılmadı. S0'a sahte bir arıza türü eklenmedi.
+
+Erken onaylı K0'da mesaj zaten görev başlamadan onaylandığı için S2 noktası ``ACK öncesi'' olarak adlandırılamaz; bu yapılandırmada yalnızca ``commit sonrası'' anlamına gelir.
+
+\begin{table}[t]
+\caption{Yapılandırma grupları. Değerler her koşuda çalışan worker'dan okunup kaydedildi.}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}p{8mm}p{14mm}p{27mm}X@{}}
+\toprule
+Kod & ACK & \code{reject\_on\_worker\_lost} & Kayıt koruması\\
+\midrule
+K0 & erken & kapalı & yok\\
+K1 & geç & kapalı & yok\\
+K2 & geç & açık & yok\\
+K3 & geç & açık & atomik (\code{ON CONFLICT})\\
+K4 & geç & kapalı & atomik (\code{ON CONFLICT})\\
+\bottomrule
+\end{tabularx}
+\label{tab:configs}
+\end{table}
+
+\subsection{Kimlikler ve kayıtlar}
+Beş kimlik birbirinden ayrıldı: koşu (\code{run\_id}), mantıksal iş (\code{logical\_job\_id}, ara rapordaki \code{operation\_id}), Celery görevi (\code{task\_id}), yürütme denemesi (\code{attempt\_id}) ve worker. Mantıksal iş listesi, mesajlar yayımlanmadan önce veritabanına yazıldı. Deneme geçmişi, yalnızca eklemeye açık olay günlüğü ve iş etkisi ayrı tablolardadır. Gözlem kayıtları iş transaction'ından ayrı bir bağlantıyla yazılır; bu sayede iş kaydı geri alınsa bile denemenin izi kalır. Olay günlüğünde güncelleme ve silme veritabanı tetikleyicisiyle engellendi.
+
+Süreler \code{CLOCK\_MONOTONIC} ile ölçüldü. Aynı Docker ana makinesindeki konteynerler aynı çekirdeği paylaştığından bu saat ortaktır; varsayım bir entegrasyon testiyle doğrulandı. UTC zamanı yalnızca kayıtların okunması için tutuldu.
+
+\subsection{Bir koşunun akışı}
+\label{sec:akis}
+Her koşu boş tablolarla, kendisine ait kuyruk adı, Redis anahtar öneki ve yeni worker konteynerleriyle başladı. Akış şöyledir:
+\begin{enumerate}
+\item Worker'lar açılır. A deney kuyruğunu, B ise boş bir kuyruğu dinler.
+\item Dört hedef iş yayımlanır; dördü de Worker A'nın farklı çocuk süreçlerinde çalışmaya başlar ve seçilen noktadaki olay bariyerinde bekler.
+\item B deney kuyruğunu dinlemeye başlar ve kalan arka plan işleri yayımlanır.
+\item Yürütücü kanıtları toplar: hedefi ilk alan worker ve süreç kimliği, mesajın Redis'teki \code{unacked} kaydı ve işin ayrı bir bağlantıdan görülen kalıcı satır sayısı.
+\item Arıza uygulanır. F1'de süreçlerin gerçekten Worker A ana sürecinin çocukları olduğu aynı komutta denetlenir.
+\item Sistem 20~s izlenir; ardından broker ve konteyner durumu kaydedilir.
+\end{enumerate}
+
+Bariyer yalnızca hedef işin A'daki \emph{ilk} denemesini tutar. Yeniden teslim edilen deneme, hangi worker'da olursa olsun beklemeden çalışır. S0'da aynı işler aynı sırayla yayımlandı fakat bariyer kullanılmadı.
+
+Worker B'nin kuyruğa sonradan katılması bir ölçüm sorunu doğurdu. Kombu, süren bir \code{BRPOP} çağrısını en çok bir saniye açık tutar; yeni eklenen kuyruk ancak sonraki çağrıda dinlenir. İlk denemede arızasız koşuda 50 işin tamamını A bitirdi. B'nin boş kuyruğuna bir uyandırma görevi bırakılarak ve bu görevin olayı beklenerek sorun giderildi; pilot ve ana deney bu düzeltmeden sonra çalıştırıldı.
+
+\subsection{Geçerlilik ölçütleri}
+Dışlama kuralları ölçümden önce kodda sabitlendi. Bir koşu ancak şu koşulların tümü sağlanırsa geçerli sayıldı: dört hedefin tamamı A'da ve farklı süreçlerde bariyere ulaştı; Redis'teki onay durumu yapılandırmayla uyumlu (K0'da onaylanmış, diğerlerinde onaylanmamış); S1'de sıfır, S2'de bir kalıcı satır var; arızadan sonra ilk denemeden yeni olay gelmedi; F2'de A durdu, F1'de A ayakta kaldı; B izleme boyunca çalıştı. Geçersiz koşular silinmez, kontrol noktasında nedeniyle saklanır ve en çok üç kez yinelenir.
+
+\subsection{Ölçümler}
+\textbf{Tamamlanma}, izleme süresi içinde en az bir kalıcı satırı oluşan işlerin oranıdır. \textbf{Çoklu deneme}, birden fazla yürütme kaydı olan; \textbf{çift iş etkisi}, birden fazla kalıcı satırı olan işlerin oranıdır:
+\begin{equation}
+R_{\mathrm{tamam}} = \frac{N_{\mathrm{sat\imath r}\ge 1}}{N_{\mathrm{hedef}}},\qquad
+R_{\mathrm{\mbox{\scriptsize çift}}} = \frac{N_{\mathrm{sat\imath r}\ge 2}}{N_{\mathrm{hedef}}}.
+\label{eq:rates}
+\end{equation}
+Payda, arıza anında Worker A'da yürütüldüğü doğrulanmış hedef işlerdir. Arızadan etkilenmeyen arka plan işleri bu orana katılmadı, ayrıca raporlandı.
+
+\textbf{B devri}, ilk denemesi A'da, ikinci denemesi B'de görülen hedeflerin oranıdır. A'nın yeniden doğan bir çocuğu işi kendisi alırsa devir sayılmaz. B'nin işi yürütmesi ile yeni bir satır yazması ayrı ölçüldü; çünkü korumalı S2 koşulunda B başarılı biçimde yürütür fakat yazacak bir şey bulmaz. \textbf{Kurtarma süresi}, arıza ile yeniden yürütülen denemenin tamamlanması arasındaki süredir. Yeniden yürütme gözlenmeyen işlerin süresi sıfır değil eksik kabul edildi ve ``NA'' yazıldı. Arka plan işleri için yayımlama ile ilk kalıcı kayıt arasındaki gecikmenin p50 ve p95 değerleri ile iş hacmi hesaplandı.
+
+\begin{table}[t]
+\caption{Deneme ve kayıt sayısına göre sonuç sınıfları.}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}p{15mm}p{15mm}X@{}}
+\toprule
+Deneme & Kayıt & Yorum\\
+\midrule
+1 veya fazla & 0 & İzleme sonunda tamamlanmadı\\
+1 & 1 & Tek denemede tamamlandı\\
+2 veya fazla & 1 & Yeniden yürütme var; iş etkisi tek\\
+2 veya fazla & 2 veya fazla & Çift iş etkisi gözlendi\\
+\bottomrule
+\end{tabularx}
+\label{tab:decision}
+\end{table}
+
+\subsection{İstatistiksel çözümleme}
+Aynı koşudaki dört hedef aynı arızayı yaşadığından bağımsız sayılmadı; bağımsız gözlem birimi koşudur. Her oran pay ve paydasıyla verildi. Koşu düzeyindeki ``bütün hedefler tamamlandı'' sonucu için Clopper--Pearson aralığı~\cite{clopper1934}, B devri oranı için koşuları yeniden örnekleyen \eng{bootstrap} aralığı~\cite{efron1979} hesaplandı. Yapılandırma farkları, aynı tekrar bloğundaki koşular eşleştirilerek tam işaret değiştirme testiyle sınandı ve 13 karşılaştırmanın p değerleri Holm yöntemiyle düzeltildi~\cite{holm1979}. On blokla bu testin verebileceği en küçük iki yönlü p değeri $2/2^{10}\approx 0{,}002$'dir; tablodaki alt sınırın nedeni budur.
+
+\subsection{Ek deneyler}
+\label{sec:ekdeney}
+\textbf{E1 -- Görünürlük süresi.} K2 ve S1--F2 koşulunda \code{visibility\_timeout} 5, 10, 20 ve 40~s; tarama periyodu yaklaşık 1~s. Beşinci düzeyde süre 10~s, tarama ayarları ise varsayılan bırakıldı. İzleme süresi her düzeyde beklenen en geç kurtarmayı kapsayacak biçimde seçildi. \textbf{E2 -- Kuyruk uzunluğu.} K2 ve S1--F1 koşulunda arıza sırasında yayımlanmış arka plan işi 0, 100, 300 ve 600. \textbf{E3 -- Uygulama retry'ı.} Worker arızası yoktur. İşlerin yaklaşık \%40'ı 0{,}3--6~s süren yapay bir bağımlılık kesintisi yaşar; hata kaydın yazılmasından önce veya commit'ten sonra oluşur. Üç politika (yok, 1~s sabit bekleme ile en çok üç deneme, 1--2--4~s üstel bekleme) korumalı ve korumasız çalıştırıldı. Kesintiler politikadan bağımsız üretildiği için her politika aynı hatalarla karşılaştı. \textbf{E4 -- Eşzamanlı yazma.} Aynı mantıksal iş iki ayrı mesajla yayımlandı; iki deneme yazmadan hemen önce buluşturulup birlikte bırakıldı. Korumasız yazma, \code{SELECT} sonrası \code{INSERT} ve \code{ON CONFLICT} karşılaştırıldı. Her düzey beşer kez yinelendi.
+
+\subsection{Ara rapordaki tasarımdan ayrılan noktalar}
+\label{sec:sapmalar}
+\begin{itemize}
+\item Görev üretici ayrı bir API servisi değil, yürütücünün parçasıdır. Üreticinin HTTP katmanı araştırma sorularını etkilemiyordu.
+\item S1 noktası ``kayıttan önce'' yerine ``kayıt yazıldı, commit edilmedi'' olarak daraltıldı. Böylece geri alma davranışı da sınandı.
+\item Kurtarma süresi yalnızca B'nin yazdığı an için değil, yeniden yürütmenin tamamlandığı an için tanımlandı; aksi hâlde korumalı S2 koşullarında süre hiç ölçülemezdi.
+\item Görünürlük süresi ve tarama periyodu, izleme penceresini makul tutmak için varsayılanlardan küçük seçildi. Etkisi E1'de ayrıca ölçüldü.
+\item E2 ara raporda yoktu; kaynak kod incelemesinde reddedilen mesajın sıranın sonuna konduğu görülünce eklendi.
+\end{itemize}

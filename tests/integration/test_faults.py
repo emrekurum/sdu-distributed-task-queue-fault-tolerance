@@ -1,9 +1,9 @@
 """Uçtan uca senaryolar: gerçek worker konteynerleri, gerçek SIGKILL."""
 
-import docker
 import pytest
 import redis
 
+import docker
 from dtqlab.clock import monotonic_ns
 from dtqlab.config import ENDPOINTS, FaultPoint, FaultType
 from dtqlab.harness.runner import Runner
@@ -27,7 +27,9 @@ def outcomes(query, run):
 def test_containers_share_the_monotonic_clock():
     before = monotonic_ns()
     container = docker.from_env().containers.run(
-        ENDPOINTS.image, entrypoint=["python", "-I", "-c"], detach=True,
+        ENDPOINTS.image,
+        entrypoint=["python", "-I", "-c"],
+        detach=True,
         command=["import time; print(time.clock_gettime_ns(time.CLOCK_MONOTONIC))"],
     )
     try:
@@ -41,11 +43,14 @@ def test_fault_free_run_uses_both_workers(make_run, query):
     run = make_run("K2", jobs=60)
     outcome = Runner(run).execute()
     assert outcome.valid, outcome.problems
-    workers = query("SELECT worker, container, count(*) FROM attempts WHERE run_id = %s GROUP BY 1, 2 ORDER BY 1",
-                    run.run_id)
+    workers = query(
+        "SELECT worker, container, count(*) FROM attempts WHERE run_id = %s GROUP BY 1, 2 ORDER BY 1",
+        run.run_id,
+    )
     assert [w[:2] for w in workers] == [("A", "worker-a"), ("B", "worker-b")]
-    assert query("SELECT count(*), count(DISTINCT logical_job_id) FROM effects WHERE run_id = %s",
-                 run.run_id) == [(60, 60)]
+    assert query("SELECT count(*), count(DISTINCT logical_job_id) FROM effects WHERE run_id = %s", run.run_id) == [
+        (60, 60)
+    ]
 
 
 @pytest.mark.parametrize(

@@ -23,7 +23,7 @@ filterwarnings = ["error::pytest.PytestUnhandledThreadExceptionWarning"]
 markers = ["integration: canlı Redis, PostgreSQL ve Docker gerektiren testler"]
 
 [tool.ruff]
-line-length = 110
+line-length = 120
 target-version = "py313"
 
 [tool.ruff.lint]

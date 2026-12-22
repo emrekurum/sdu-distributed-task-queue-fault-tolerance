@@ -28,8 +28,11 @@ def export_run(outcome: RunOutcome, folder: Path) -> Path:
         "SELECT config, created_utc FROM runs WHERE run_id = %s", (outcome.run_id,)
     ).fetchone()
     meta = {
-        "run_id": outcome.run_id, "valid": outcome.valid, "problems": outcome.problems,
-        "created_utc": created.isoformat(), "config": config,
+        "run_id": outcome.run_id,
+        "valid": outcome.valid,
+        "problems": outcome.problems,
+        "created_utc": created.isoformat(),
+        "config": config,
     }
     temporary = path.with_suffix(".part")
     with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED) as archive:
@@ -48,9 +51,10 @@ def _add(archive: zipfile.ZipFile, name: str, data: bytes) -> None:
 
 def _copy_csv(connection, sql: str, run_id: str) -> bytes:
     buffer = io.BytesIO()
-    with connection.cursor() as cursor, cursor.copy(
-        f"COPY ({sql.format(run='%s')}) TO STDOUT WITH (FORMAT csv, HEADER)", (run_id,)
-    ) as copy:
+    with (
+        connection.cursor() as cursor,
+        cursor.copy(f"COPY ({sql.format(run='%s')}) TO STDOUT WITH (FORMAT csv, HEADER)", (run_id,)) as copy,
+    ):
         for block in copy:
             buffer.write(block)
     return buffer.getvalue()

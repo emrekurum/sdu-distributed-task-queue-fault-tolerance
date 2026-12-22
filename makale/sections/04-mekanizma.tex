@@ -1,0 +1,48 @@
+\section{System Architecture (Sistem Mimarisi)}
+\label{sec:mekanizma}
+\subsection{Bileşenler}
+Düzenek beş bileşenden oluşur (Şekil~\ref{fig:arch}): görevleri yayımlayan ve arızayı uygulayan yürütücü, Redis broker, ayrı konteynerlerde çalışan Worker A ve Worker B ile PostgreSQL. Worker'lar bellek veya dosya paylaşmaz, birbirine doğrudan görev aktarmaz; iletişim yalnızca ağ üzerinden Redis ve PostgreSQL bağlantılarıyla gerçekleşir. Her worker bir ana süreç ve dört \eng{prefork} çocuk sürecinden oluşur. Mesajları ana süreç alır ve onaylar, görev fonksiyonunu çocuk süreç yürütür. Bu ayrım, F1 ile F2'nin neden farklı sonuç verdiğini anlamak için gereklidir.
+
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{\input{figures/architecture.tex}}
+\caption{Deney düzeneği. Arıza yalnızca Worker A'ya uygulanır; F1 bir çocuk süreci, F2 konteynerin tamamını durdurur. Yürütücü kanıtı worker'lardan bağımsız olarak Redis ve PostgreSQL'den okur.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Mesajın Redis üzerindeki yaşam döngüsü}
+Redis'te AMQP benzeri yerleşik bir onay mekanizması yoktur; Kombu bunu kendi veri yapılarıyla kurar~\cite{kombusource}. Worker mesajı \code{BRPOP} ile kuyruk listesinden çıkarır ve bir kopyasını \code{unacked} adlı \eng{hash} yapısına, teslim zamanını da \code{unacked\_index} adlı sıralı kümeye yazar. Onay bu iki kaydı siler. Yayımlama \code{LPUSH}, tüketim \code{BRPOP} ile yapıldığından liste ilk giren ilk çıkar sırasıyla boşalır.
+
+Worker onay göndermeden kaybolursa mesaj \code{unacked} içinde kalır. Ayakta kalan bir worker, teslim zamanı \code{visibility\_timeout} değerinden eski kayıtları dönemsel olarak tarar ve \code{RPUSH} ile listenin tüketilen ucuna, yani sıranın önüne geri koyar. Taramanın sıklığı kaynak kodda iki parametreye bağlıdır: \code{unacked\_restore\_interval} (varsayılan 10~s) ve kaç zamanlayıcı adımında bir gerçekten tarama yapılacağını belirleyen \code{unacked\_restore\_throttle} (varsayılan 10). Çarpımları yaklaşık 100~s'lik bir tarama periyodu verir. Resmî Redis sayfası bir saatlik varsayılan görünürlük süresini açıklar~\cite{celeryredis}, fakat bu iki parametreyi 22 Aralık 2026 itibarıyla anmaz. Konteyner kaybında beklenen kurtarma süresi bu yüzden
+\begin{equation}
+t_{\mathrm{kurtarma}} \approx t_{\mathrm{vt}} - t_{\mathrm{tutma}} + u,\qquad 0 \le u \lesssim t_{\mathrm{tarama}}
+\label{eq:recovery}
+\end{equation}
+biçiminde yazılabilir. Burada $t_{\mathrm{tutma}}$ mesajın teslimi ile arıza arasında geçen süredir.
+
+\subsection{Onay ve worker kaybı kuralları}
+Erken onayda (\code{task\_acks\_late=False}, Celery varsayılanı) ana süreç mesajı, çocuk süreç görevi kabul ettiği anda onaylar. Geç onayda ACK görev fonksiyonu döndükten sonra gönderilir~\cite{celeryconfig}. Geç onayın adı, çöken her görevin yeniden teslim edileceği izlenimini verebilir; oysa çocuk süreç ölürse ana süreç hâlâ çalışır ve varsayılan davranış mesajı \emph{yine de onaylamaktır}. Belgeler bunun bilinçli bir tercih olduğunu, sürekli çöken bir görevin sonsuz döngüye girmesini önlemeyi amaçladığını açıklar~\cite{celerytasks}. \code{task\_reject\_on\_worker\_lost} açıldığında ana süreç mesajı onaylamak yerine kuyruğa geri koyar. Bu yol görünürlük taramasından farklı olarak \code{LPUSH} kullanır; mesaj \emph{sıranın sonuna} eklenir ve önündeki bütün işlerin bitmesini bekler. Kaynak kodda parametrenin adı \code{leftmost} olduğu için bu ayrıntı kolayca gözden kaçabilir~\cite{kombusource}. Kullanılan sürümün kaynak kodunda bu karar \code{Request.on\_failure} içinde verilir~\cite{celerysource}.
+
+Konteyner tümüyle kaybolduğunda ise kararı verecek bir ana süreç kalmaz. Ne onay ne ret gönderilir; \code{reject} ayarının bir etkisi olamaz ve kurtarma yalnızca görünürlük süresine kalır. Tablo~\ref{tab:prediction}, bu mekanizmadan çıkan ve ölçümle sınanan öngörüleri özetler.
+
+\begin{table}[t]
+\caption{Kaynak kod ve belgelerden çıkarılan öngörüler. ``Kaybolur'' yeniden teslim yolu bulunmadığını belirtir. Ölçüm sonuçları Tablo~\ref{tab:main}'dedir.}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}p{20mm}XX@{}}
+\toprule
+Yapılandırma & F1: çocuk süreç ölür & F2: konteyner ölür\\
+\midrule
+K0 (erken ACK) & ACK gitmiş; mesaj kaybolur & ACK gitmiş; mesaj kaybolur\\
+K1, K4 (reject kapalı) & Ana süreç onaylar; mesaj kaybolur & \code{unacked}'de kalır; süre dolunca teslim\\
+K2, K3 (reject açık) & Hemen sıranın sonuna döner; A veya B alır & \code{unacked}'de kalır; süre dolunca teslim\\
+\bottomrule
+\end{tabularx}
+\label{tab:prediction}
+\end{table}
+
+Celery 5.7 bu iki seçeneğe \code{task\_retry\_on\_worker\_lost} ayarını ekledi. Bu ayar mesajı geri koymak yerine görevi uygulama retry'ı gibi yeniden yayımlar~\cite{celeryconfig}. Broker kaynaklı yeniden teslimle karışmaması için deneyde kapalı tutuldu.
+
+\subsection{İş etkisi ve atomik koruma}
+Görev, küçük bir simüle belge işleme sonucunu \code{effects} tablosuna tek satır olarak yazar. K0--K2'de aynı mantıksal iş için ikinci satırın yazılması bilerek mümkündür. K3 ve K4'te \code{(run\_id, logical\_job\_id)} üzerinde yalnız korumalı satırları kapsayan kısmi benzersiz indeks bulunur ve yazma \code{INSERT ... ON CONFLICT ... DO NOTHING} ile yapılır~\cite{postgresunique}. Böylece iki grup aynı tabloyu, aynı kodu ve aynı veritabanı sürümünü kullanır; fark yalnızca korumanın kendisidir.
+
+Önce \code{SELECT} ile bakıp kayıt yoksa \code{INSERT} çalıştırmak aynı şey değildir. İki worker aynı anda kaydın olmadığını görebilir ve ikisi de yazar. Bu iddia Bölüm~\ref{sec:race}'te ayrı bir yarış deneyiyle sınandı. Benzersiz indeksin sağladığı güvence yalnızca bu tablo için geçerlidir; e-posta göndermek veya dış ödeme servisi çağırmak gibi yan etkileri tekilleştirmez.

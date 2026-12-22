@@ -1,0 +1,50 @@
+\section{Related Work (Literatür Taraması)}
+Bu bölümde yalnızca aynı teknolojiyi kullanan yayınlar değil, konuyla ilişkili dört alan incelendi: kuyruk güvencelerinin dayandığı temel kavramlar, tekrar yürütmede doğru sonuç üretme, arızayı sistematik olarak tetikleme ve bileşenler arası tutarlılık. Temel kavramlar dışındaki yayınlar 2020--2025 arasında uluslararası konferans veya dergilerde yayımlandı. Bunların tümünün Celery'yi doğrudan ele aldığı iddia edilmemektedir; her yayının çalışmaya katkısı ayrı belirtilmiştir.
+
+\subsection{Temel kavramlar}
+Saltzer, Reed ve Clark, bir işlevin tam ve doğru biçimde ancak uygulama uçlarının bilgisiyle sağlanabildiği durumlarda alt katmanın tek başına yeterli olamayacağını savunur~\cite{saltzer1984}. Görev kuyruğunda bunun karşılığı açıktır: broker mesajın teslim edildiğini bilebilir, fakat iş kaydının veritabanında oluşup oluşmadığını bilemez. Helland da mesajlaşmaya dayanan sistemlerde tekrarların olağan kabul edilmesi ve işlemlerin buna göre tasarlanması gerektiğini tartışır~\cite{helland2012}. Bu iki kaynak, tekilliğin kuyrukta değil iş kaydının yazıldığı yerde sağlanması fikrinin dayanağıdır.
+
+Worker'ın gerçekten çöktüğüne karar vermek ayrı bir sorundur. Chandra ve Toueg, asenkron sistemlerde arıza algılayıcıların hatalı şüphe üretebileceğini biçimsel olarak ele alır~\cite{chandra1996}. Gray ve Cheriton'un kira (\eng{lease}) yaklaşımında ise bir kaynak üzerindeki hak süreye bağlıdır ve sahibi yanıt vermese de süre dolunca geri alınabilir~\cite{gray1989}. Redis taşımasındaki \code{visibility\_timeout} bu iki fikre benzer biçimde çalışır: worker'ın öldüğü bilinmez, yalnızca belirli bir sürede onay gelmediği görülür. Kısa süre erken ve gereksiz yeniden teslim, uzun süre ise geç kurtarma demektir. Bu benzetme Celery belgelerinden değil, bu çalışmadaki yorumumdan gelmektedir.
+
+\subsection{Yeniden deneme ve idempotent işlem yürütme}
+Stoica ve arkadaşları, gerçek yazılımlardaki retry hatalarının hem kaynak kodunda hem de testlerde yakalanmasının neden zor olduğunu inceler. SOSP 2024'te yayımlanan bu çalışma, bir işlemin tekrar denenmesinin basit bir hata yakalama bloğuna indirgenemeyeceğini gösterir~\cite{stoica2024}. Bir görev tekrar çalıştığında dış sisteme daha önce yazılmış verinin nasıl yorumlanacağı ayrıca ele alınmalıdır. Deneyimizde görev denemesi ile PostgreSQL'de oluşan nihai kaydın ayrı ölçülmesi bu düşünceye dayanır.
+
+Ding ve arkadaşlarının OSDI 2023'te sunduğu Flux, durumlu sunucusuz fonksiyonlarda idempotence özelliğini doğrulamaya yöneliktir~\cite{ding2023}. Çalışma, hata sonrası fonksiyonun yeniden çalışmasının paylaşılan durumda tutarsızlık yaratabileceğini gösterir; otomatik doğrulama yoluyla sorunlu işlemleri bulmaya çalışır. Bu yayın Celery'yi incelemese de tekrarlanan yürütmenin kullanıcıya görünen sonuç açısından değerlendirilmesi gerektiğini açıklar. Bu çalışmada resmî doğrulama yerine kontrollü bir PostgreSQL kaydı ve olay günlüğü kullanıldı.
+
+Zhang ve arkadaşlarının Beldi sistemi, durumlu serverless iş akışlarında hata toleransı ve işlem desteğini, uygulamanın kullandığı veritabanına yazılan loglar üzerinden kurar~\cite{zhang2020}. Qi ve arkadaşlarının Halfmoon sistemi bu tür loglamanın maliyetini inceler~\cite{qi2023}. Aynı araştırma çizgisinin 2025 tarihli dergi çalışması, asimetrik loglama ile doğru yeniden yürütme ve performans maliyeti arasındaki ilişkiyi daha kapsamlı ele alır~\cite{qi2025}. Burckhardt ve arkadaşları ise durumlu serverless iş akışları için bir programlama modeli ve anlam tanımı sunar~\cite{burckhardt2021}. Celery üzerindeki basit prototipin bu sistemlerle aynı güvenceyi verdiği iddia edilmiyor. Bunlar, bir arıza sonrası tekrarın kalıcı veri etkisini incelemede kavramsal dayanak sağlıyor.
+
+Psarakis ve arkadaşlarının EDBT 2024 çalışması, durumlu uygulama bileşenlerini dağıtık veri akışları olarak yürütmeyi ve altta yatan motorun işlem garantilerini uygulama modelinden ayırmayı tartışır~\cite{psarakis2024}. Bu yaklaşım, mesaj aktarım mekanizmasıyla uygulamanın kalıcı yazmasının aynı işlem sınırında bulunmadığını hatırlatır. Buradaki prototipte de Redis ile PostgreSQL arasında ortak bir atomik işlem yoktur. Uygulama tarafında benzersiz işlem anahtarının nasıl kullanıldığı bu yüzden araştırmanın merkezindedir.
+
+\subsection{Arıza enjeksiyonu ve deneylerin yeniden üretimi}
+Natella ve arkadaşlarının derlemesi, yazılımsal arıza enjeksiyonunda neyin, nereye ve ne zaman enjekte edileceğinin sonuçların temsil gücünü belirlediğini ortaya koyar~\cite{natella2016}. Meiklejohn ve arkadaşlarının SoCC 2021 çalışması, servis bağımlılıkları arasındaki kısmi arızaları sistematik olarak test etmeyi hedefleyen \eng{Service-Level Fault Injection Testing} yöntemini ve Filibuster aracını tanıtır~\cite{meiklejohn2021}. Temel katkısı, üretimde gerçekleşmesini beklemek yerine belirli arıza noktalarının test ortamında oluşturulabilmesidir. İşçi sonlandırmasını rastgele değil, kayıt öncesi ve kayıt sonrası gibi tanımlanmış aşamalarda uygulamak bu fikirle uyumludur.
+
+Assad ve arkadaşları, ICSE 2024'te mikroservislerin güvenilmez bir veritabanına karşı davranışını sınamaya odaklandı~\cite{assad2024}. Veritabanının hata vermesi, worker'ın veritabanına başarıyla yazdıktan sonra kapanmasıyla aynı durum değildir. Bu çalışmada ayrım açık tutuldu; PostgreSQL hizmeti çalışır bırakıldı ve yalnızca işçi arızası enjekte edildi.
+
+Gao ve arkadaşlarının CrashFuzz araştırması, düğüm çökmesi ve yeniden başlatma kombinasyonlarıyla ortaya çıkan toparlanma hatalarını kapsam güdümlü biçimde arar~\cite{gao2023}. Feng ve arkadaşlarının FaultFuzz aracı, dağıtık sistemlerde çalışma zamanı geri bildiriminden faydalanarak hata enjeksiyonunu yönlendirir~\cite{feng2024}. Wu, Pan ve Huang'ın Legolas çalışması, kısmi arızaları ortaya çıkarmak için soyut durumlara göre enjeksiyon noktası seçer~\cite{wu2024}. Pan ve arkadaşlarının Anduril çalışması, bir arızayı yeniden üretirken doğru hata türü ve zamanlamasını bulmanın önemini araştırır~\cite{pan2024}. Feng ve arkadaşlarının ICSE 2025'te yayımladığı REDII ise hataların deterministik biçimde yeniden oluşturulmasını destekleyen bir test altyapısı sunar~\cite{feng2025}. Bu yayınların test ettiği altyapılar Celery değildir. Buradaki yöntemsel katkıları, ``arıza oldu'' demek yerine arızanın sırasını, türünü ve gerçekleştiği durumu kaydetmektir.
+
+Chen ve arkadaşlarının MicroFI çalışması, mikroservislerde istek düzeyinde kontrollü hata enjeksiyonunu ele alır~\cite{chen2024}. Ahmad ve arkadaşları farklı kullanıcı yükleri altında kaos mühendisliğinin bulut uygulamalarına etkisini~\cite{ahmad2024}, Naqvi ve arkadaşları kendi kendini onaran sistemlerin kaos mühendisliğiyle değerlendirilmesini~\cite{naqvi2022}, Poltronieri ve arkadaşları servis yapılandırmalarının dayanıklılığını~\cite{poltronieri2022} inceler. Buradaki deney bu araştırmalardan çok daha küçük ölçeklidir; yine de arızasız temel koşul, eşit yük ve kontrollü tekrar kullanma gerekçesi aynıdır. Papadopoulos ve arkadaşlarının yeniden üretilebilir performans değerlendirmesi için önerdiği ilkeler~\cite{papadopoulos2021}, tekrar sayısının, koşul sırasının ve ortamın raporlanmasında izlendi.
+
+\subsection{Bileşenler arası tutarlılık}
+Loff ve arkadaşlarının SOSP 2023 tarihli Antipode araştırması, farklı veri depolarını kullanan servisler arasındaki nedensel tutarlılığın korunmasını ele alır~\cite{loff2023}. İncelenen sorun Celery görev onayıyla aynı değildir; ancak uygulamanın bütünsel davranışının tek bir servis kaydından anlaşılamayacağını gösterir. Bu nedenle broker ve veritabanı olayları ayrı kaydedildi.
+
+\begin{table*}[t]
+\caption{Seçilmiş yayınların araştırma sorusu açısından karşılaştırılması. Uygulama ortamları farklıdır; tablo doğrudan performans karşılaştırması değildir.}
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{33mm}p{44mm}p{48mm}X@{}}
+\toprule
+\textbf{Çalışma} & \textbf{Odak noktası} & \textbf{Bu çalışmada kullanılan yönü} & \textbf{Doğrudan kapsamadığı boyut}\\
+\midrule
+Stoica vd. (2024)~\cite{stoica2024} & Gerçek sistemlerde retry hataları & Tekrar çalıştırılan işin yan etkisinin izlenmesi & İki Celery worker'ıyla görev devri\\
+Ding vd. (2023)~\cite{ding2023} & Durumlu fonksiyonlarda idempotence doğrulama & Yeniden denemede kullanıcıya görünen iş etkisi & Görünürlük süresi ve ACK penceresi\\
+Zhang vd. (2020), Qi vd. (2023, 2025)~\cite{zhang2020,qi2023,qi2025} & Loglamalı hata toleranslı serverless yürütme & Durum tutarlılığı ile maliyetin ayrılması & PostgreSQL \code{ON CONFLICT} ölçümü\\
+Meiklejohn vd. (2021)~\cite{meiklejohn2021} & Servis düzeyi hata enjeksiyonu & Arıza aşamasının kontrol edilmesi & Worker özelinde ACK davranışı\\
+Assad vd. (2024)~\cite{assad2024} & Veritabanı bağımlılığında dayanıklılık & Veritabanı aşamasının ayrı gözlenmesi & Celery yeniden teslim koşulları\\
+Gao vd. (2023), Wu vd. (2024)~\cite{gao2023,wu2024} & Çökme ve kısmi arızaların aranması & Arıza sırası ve güvenilir tekrar & Göreve özel idempotency anahtarı\\
+Pan vd. (2024), Feng vd. (2025)~\cite{pan2024,feng2025} & Hataların deterministik yeniden üretimi & Olay günlüğü, tekrarlanan deney & İki worker'lı iş devri matrisi\\
+\bottomrule
+\end{tabularx}
+\label{tab:literature}
+\end{table*}
+
+\subsection{Araştırma boşluğu}
+Yukarıdaki yayınlar retry hatalarının tespiti, idempotence doğrulaması, serverless durum yönetimi, hata enjeksiyonu ve tutarlılıkla ilgili güçlü sonuçlar sunuyor. Her biri farklı çalışma ortamı, arıza modeli ve ölçüm düzeyi kullanıyor; bunlardan ``Celery'de şu ayar şöyle davranır'' gibi bir sonuç çıkarılamaz. Ders çalışması açısından sınanabilir boşluk, aynı Celery--Redis--PostgreSQL kurulumunda üç etkiyi bir arada görünür kılmaktır: \textbf{ACK zamanlaması}, \textbf{worker kaybı sonrası yeniden teslim} ve \textbf{aynı kalıcı kaydın iki kez yazılmasını önleme}. Bu deney matrisinin alanda ilk kez önerildiği iddia edilmemektedir. Celery'nin ACK davranışı için resmî belgeler ve kullanılan sürümün kaynak kodu esas alındı~\cite{celerytasks,celeryconfig,celeryredis,celerysource,kombusource}.

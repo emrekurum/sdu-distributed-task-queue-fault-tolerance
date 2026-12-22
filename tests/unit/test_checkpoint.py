@@ -12,7 +12,10 @@ def test_resume_skips_valid_and_retries_invalid(tmp_path):
     resumed = Checkpoint(path)
     assert resumed.is_done("a") and not resumed.is_done("b")
     assert resumed.next_try("b", tmp_path) == 2
-    assert [json.loads(x)["run_id"] for x in path.read_text(encoding="utf-8").splitlines()] == ["a-t1", "b-t1"]
+    assert [json.loads(x)["run_id"] for x in path.read_text(encoding="utf-8").splitlines()] == [
+        "a-t1",
+        "b-t1",
+    ]
 
 
 def test_half_finished_output_is_never_overwritten(tmp_path):

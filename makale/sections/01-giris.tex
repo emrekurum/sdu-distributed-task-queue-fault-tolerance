@@ -1,0 +1,22 @@
+\section{Introduction (Giriş)}
+Web uygulamalarında bazı işlemlerin kullanıcı isteği sırasında bitmesi beklenmez. Dosya işleme, rapor üretme veya toplu veri hazırlama gibi işler kuyruğa bırakılır; bir worker da uygun olduğunda işi alıp çalıştırır. API'nin hızlı yanıt vermesi açısından bu yöntem işe yarar. Fakat bir görevin kuyruğa alınması, onun sorunsuz biteceği anlamına gelmez. Worker aniden kapanabilir, broker ile bağlantısı kesilebilir veya veritabanına yazdığı sonucun ardından görev tamamlandı bilgisini gönderemeyebilir.
+
+Beni bu konuda özellikle ilgilendiren durum, \emph{veritabanına kayıt yazıldıktan hemen sonra} worker'ın kapanmasıdır. Örneğin bir belge işleme görevi PostgreSQL'de sonuç satırını oluşturmuş, fakat Redis üzerinden yürütülen görevin onayını henüz tamamlayamamış olabilir. Mesaj yeniden işlenirse ikinci bir worker aynı işi tekrar çalıştırabilir. Tersi de mümkündür: görev erkenden onaylanmış, fakat kayıt oluşmadan worker durmuşsa kullanıcı işi eksik kalabilir. Bu iki durumun aynı ``görev başarısız'' etiketi altında görülmesi, hatanın nedenini anlamayı zorlaştırır.
+
+Kuyruk sisteminde yeniden teslim edilen \emph{mesaj} ile veritabanında oluşan \emph{iş sonucu} farklı şeylerdir. \eng{Retry} bir işlemi yeniden denemeyi sağlar. \eng{Idempotency} ise aynı mantıksal işlem tekrar denense bile ikinci bir kalıcı etki oluşturmamayı hedefler. Bunları iki rakip yöntem olarak karşılaştırmak doğru olmaz; birlikte kullanıldıklarında nasıl davrandıklarını incelemek daha anlamlıdır. Güncel çalışmalar da tekrar çalıştırma sırasında paylaşılan durumun bozulabileceğini ve hata durumunun ayrıca test edilmesi gerektiğini gösteriyor~\cite{stoica2024,ding2023,qi2023}.
+
+Kendi yazılım projelerimde Celery ve Redis'i arka plan işlemleri için kullandım. Bu nedenle çalışmayı bildiğim bir mimari üzerinden kurdum. Araştırma sorusunu çok geniş tutmak yerine şu duruma odaklandım: \textbf{İki bağımsız worker'dan biri görev sırasında kapanırsa, diğer worker aynı işi devralabiliyor mu ve veritabanındaki sonuç doğru kalıyor mu?} Yanıtı yalnızca kuyruk durumuna bakarak değil, worker olaylarını, Redis'teki mesaj durumunu ve PostgreSQL kayıtlarını birlikte inceleyerek aradım.
+
+\subsection{Ara rapordan bu çalışmaya}
+Ara raporda problem, ilgili yayınlar ve deney tasarımı sunulmuş; sonuç bölümleri ölçüm yapılmadığı için boş bırakılmıştı. Bu çalışmada tasarlanan düzenek kuruldu ve çalıştırıldı. Beş yapılandırma ile beş arıza koşulunun oluşturduğu 25 hücrelik matris, pilotun ardından \val{main.runs} geçerli koşuyla ölçüldü. Buna üç ek deney eklendi: broker'ın görünürlük süresine duyarlılık, uygulama düzeyindeki \eng{retry} ve aynı işin eşzamanlı yazılması. Ara rapordaki tasarımdan ayrılan noktalar Bölüm~\ref{sec:sapmalar}'da gerekçeleriyle verildi.
+
+\subsection{Katkılar}
+Çalışma yeni bir kuyruk algoritması önermiyor. Katkıları şunlardır:
+\begin{itemize}
+\item Onay zamanlaması, worker kaybı davranışı ve atomik yazmanın etkilerini aynı düzenekte ayıran, 25 koşullu bir ölçüm.
+\item Arızayı uyku süresiyle değil olay bariyeriyle, commit öncesinde veya sonrasında uygulayan; her enjeksiyonu broker, veritabanı ve süreç tablosundan alınan bağımsız kanıtla doğrulayan bir yöntem.
+\item Konteyner kaybında kurtarma süresinin iki bileşenini (görünürlük süresi ve broker tarama periyodu) ayrı ayrı gösteren bir duyarlılık ölçümü.
+\item Ham olay kayıtları, testler ve tek komutla yeniden üretilebilen analizle birlikte açık bir deney paketi.
+\end{itemize}
+
+Kapsam bilinçli olarak dardır. Mesajlaşma ürünleri birbiriyle karşılaştırılmadı, broker ve veritabanı arızaları incelenmedi, deneyler tek bilgisayardaki ayrı konteynerlerde yapıldı.

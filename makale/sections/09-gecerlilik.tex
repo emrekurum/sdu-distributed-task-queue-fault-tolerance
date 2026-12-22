@@ -1,0 +1,12 @@
+\section{Threats to Validity (Geçerlilik Tehditleri)}
+\textbf{İç geçerlilik.} Arızanın birkaç milisaniye kayması ölçülen aşamayı değiştirebilirdi. Bariyer ve arıza öncesi kanıt denetimi bu riski azaltır, fakat bariyerin kendisi bir müdahaledir: hedef görevler doğal hızlarında ilerlerken değil, bekletilirken durduruldu. Gerçek sistemde commit ile onay arasındaki pencere çok daha kısadır. Bu nedenle bulgular, arıza \emph{o pencereye denk geldiğinde} ne olduğunu gösterir; pencereye denk gelme olasılığını ölçmez.
+
+ACK gözlemi iki kaynaktan yapıldı: ana süreçteki onay çağrısı ve Redis'teki \code{unacked} kaydı. Onay paketinin ağdaki anı ölçülmedi. Gözlem kayıtları göreve küçük bir ek yük bindirir; yük bütün yapılandırmalarda aynıdır, bu yüzden farkları değil mutlak gecikmeleri etkiler. Gözlem bağlantısında \code{synchronous\_commit} kapalıdır; worker ölümü bu kayıtları silmez, ancak PostgreSQL çökseydi son olaylar yitebilirdi.
+
+\textbf{Ölçüm geçerliliği.} İzleme penceresi 20~s'dir. Pencere sonunda bulunmayan bir sonuç, tek başına kalıcı kayıp kanıtı değildir. Bu nedenle mesajın broker'da kalıp kalmadığına da bakıldı.
+
+\textbf{Dış geçerlilik.} Bütün bileşenler tek bilgisayarda çalıştı. Ağ bölünmesi, broker kaybı, disk arızası ve makinenin tümüyle kapanması incelenmedi. Worker sayısı, eşzamanlılık ve iş süresi tek değerde tutuldu. Görünürlük süresi varsayılandan (3600~s) çok küçük seçildi. Üretimde değer büyüdükçe konteyner kaybından sonraki bekleme de büyür. Redis kalıcılığı kapalıydı; broker'ın yeniden başlaması kapsam dışıdır.
+
+\textbf{Yapılandırma geçerliliği.} Sonuçlar Celery 5.7.0 ve Kombu 5.7.0 içindir. Onay ve geri yükleme davranışı kaynak kodda ayrıntılara bağlıdır ve sürümle değişebilir. RabbitMQ gibi onayı broker'da tutan bir taşıma, konteyner kaybını bağlantı kopmasından anlayabilir; buradaki F2 süreleri ona genellenemez.
+
+\textbf{İstatistiksel geçerlilik.} Koşul başına on bağımsız koşu vardır. On koşunun tamamında aynı sonucun görülmesi olasılığın kesin olarak 1 olduğunu göstermez; koşu düzeyindeki \%95 aralığın alt sınırı yaklaşık \%69'dur. Aynı koşudaki dört hedef bağımsız gözlem gibi sunulmadı. Mekanizmanın kaynak koddan öngörülebilmesi yoruma destek verir, fakat örneklemi büyütmez.

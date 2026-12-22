@@ -6,6 +6,7 @@ from pathlib import Path
 
 from dtqlab.clock import utc_now
 from dtqlab.config import RunConfig
+from dtqlab.db.connection import observation_connection
 from dtqlab.harness.containers import remove_stale_workers
 from dtqlab.harness.export import clear_tables, export_run
 from dtqlab.harness.runner import Runner
@@ -20,12 +21,18 @@ class Checkpoint:
         self._path = path
         self.entries = (
             [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-            if path.exists() else []
+            if path.exists()
+            else []
         )
 
     def add(self, *, key: str, run_id: str, valid: bool, problems: list[str]) -> None:
-        entry = {"key": key, "run_id": run_id, "valid": valid, "problems": problems,
-                 "finished_utc": utc_now().isoformat()}
+        entry = {
+            "key": key,
+            "run_id": run_id,
+            "valid": valid,
+            "problems": problems,
+            "finished_utc": utc_now().isoformat(),
+        }
         self._path.parent.mkdir(parents=True, exist_ok=True)
         with self._path.open("a", encoding="utf-8") as file:
             file.write(json.dumps(entry, ensure_ascii=False) + "\n")
@@ -44,6 +51,7 @@ class Checkpoint:
 
 def run_plan(plan: list[RunConfig], folder: Path) -> Counter:
     """Geçerli sonucu olan koşuları atlar, geçersiz olanları en çok MAX_TRIES kez dener."""
+    _require_exclusive_database()
     checkpoint = Checkpoint(folder / "checkpoint.jsonl")
     raw = folder / "raw"
     remove_stale_workers()
@@ -64,3 +72,10 @@ def run_plan(plan: list[RunConfig], folder: Path) -> Counter:
             if outcome.valid:
                 break
     return totals
+
+
+def _require_exclusive_database() -> None:
+    """Koşular tabloları boşaltarak başladığı için aynı anda tek plan yürütülebilir."""
+    locked = observation_connection().execute("SELECT pg_try_advisory_lock(770001)").fetchone()[0]
+    if not locked:
+        raise SystemExit("Başka bir deney planı şu anda yürütülüyor.")

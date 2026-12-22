@@ -12,7 +12,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="dtqlab", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     run = commands.add_parser("run", help="bir deney planını kaldığı yerden yürütür")
-    run.add_argument("plan", choices=["pilot", "main", "visibility", "retry", "race"])
+    run.add_argument("plan", choices=["pilot", "main", "visibility", "backlog", "retry", "race"])
     run.add_argument("--limit", type=int, help="yalnız ilk N koşu (deneme amaçlı)")
     run.add_argument("--out", type=Path, default=RESULTS)
     commands.add_parser("status", help="planların tamamlanma durumunu gösterir")
