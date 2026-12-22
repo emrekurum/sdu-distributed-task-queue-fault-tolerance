@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=80"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dtqlab"
+version = "1.0.0"
+description = "Celery-Redis görev kuyruğunda worker arızası ve görev kurtarma deneyleri"
+requires-python = ">=3.13"
+
+[project.scripts]
+dtqlab = "dtqlab.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+dtqlab = ["db/*.sql"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["error::pytest.PytestUnhandledThreadExceptionWarning"]
+markers = ["integration: canlı Redis, PostgreSQL ve Docker gerektiren testler"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

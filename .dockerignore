@@ -1,0 +1,7 @@
+.git
+results
+makale
+vize
+docs
+**/__pycache__
+**/.pytest_cache

@@ -1,0 +1,50 @@
+# Deneye ait yalıtılmış ortam. Worker konteynerleri burada değil, her koşu için
+# yürütücü tarafından açılır (bkz. src/dtqlab/harness/containers.py).
+name: dtq-lab
+
+services:
+  redis:
+    image: redis:8.8.6-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      # Yalnız bu yalıtılmış ağda geçerli, dışarıya port açılmayan deney hesabı.
+      POSTGRES_USER: dtq
+      POSTGRES_DB: dtq
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dtq -d dtq"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  lab:
+    image: dtq-lab:1.0.0
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    profiles: ["tools"]
+    depends_on:
+      redis: {condition: service_healthy}
+      postgres: {condition: service_healthy}
+    volumes:
+      # Yürütücü, izole worker konteynerlerini açıp kapatmak için Docker soketini kullanır.
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./results:/app/results
+      - ./makale:/app/makale
+
+volumes:
+  pgdata:
+
+networks:
+  default:
+    name: dtq-lab
