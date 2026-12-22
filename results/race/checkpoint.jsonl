@@ -1,0 +1,15 @@
+{"key": "race-r01-atomic", "run_id": "race-r01-atomic-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:02:25.098182+00:00"}
+{"key": "race-r01-check_then_insert", "run_id": "race-r01-check_then_insert-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:02:39.497371+00:00"}
+{"key": "race-r01-none", "run_id": "race-r01-none-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:02:53.778660+00:00"}
+{"key": "race-r02-check_then_insert", "run_id": "race-r02-check_then_insert-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:03:08.285276+00:00"}
+{"key": "race-r02-none", "run_id": "race-r02-none-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:03:22.784938+00:00"}
+{"key": "race-r02-atomic", "run_id": "race-r02-atomic-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:03:37.255018+00:00"}
+{"key": "race-r03-atomic", "run_id": "race-r03-atomic-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:03:51.697418+00:00"}
+{"key": "race-r03-check_then_insert", "run_id": "race-r03-check_then_insert-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:04:06.194887+00:00"}
+{"key": "race-r03-none", "run_id": "race-r03-none-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:04:20.557794+00:00"}
+{"key": "race-r04-check_then_insert", "run_id": "race-r04-check_then_insert-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:04:36.767825+00:00"}
+{"key": "race-r04-none", "run_id": "race-r04-none-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:04:52.934972+00:00"}
+{"key": "race-r04-atomic", "run_id": "race-r04-atomic-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:05:07.186785+00:00"}
+{"key": "race-r05-atomic", "run_id": "race-r05-atomic-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:05:21.665481+00:00"}
+{"key": "race-r05-check_then_insert", "run_id": "race-r05-check_then_insert-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:05:36.233508+00:00"}
+{"key": "race-r05-none", "run_id": "race-r05-none-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:05:50.887422+00:00"}

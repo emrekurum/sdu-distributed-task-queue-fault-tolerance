@@ -1,53 +1,53 @@
-{"key": "main-r01-K4-S1F1", "run_id": "main-r01-K4-S1F1-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:14:48.826229+00:00"}
-{"key": "main-r01-K3-S0", "run_id": "main-r01-K3-S0-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:15:12.458104+00:00"}
-{"key": "main-r01-K1-S0", "run_id": "main-r01-K1-S0-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:15:35.868298+00:00"}
-{"key": "main-r01-K3-S1F2", "run_id": "main-r01-K3-S1F2-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:15:58.840159+00:00"}
-{"key": "main-r01-K0-S1F1", "run_id": "main-r01-K0-S1F1-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:16:22.789800+00:00"}
-{"key": "main-r01-K0-S2F1", "run_id": "main-r01-K0-S2F1-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:16:46.302808+00:00"}
-{"key": "main-r01-K4-S2F2", "run_id": "main-r01-K4-S2F2-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:17:09.656887+00:00"}
-{"key": "main-r01-K1-S1F1", "run_id": "main-r01-K1-S1F1-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:17:33.432925+00:00"}
-{"key": "main-r01-K2-S0", "run_id": "main-r01-K2-S0-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:17:56.385709+00:00"}
-{"key": "main-r01-K3-S1F1", "run_id": "main-r01-K3-S1F1-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:18:19.627038+00:00"}
-{"key": "main-r01-K2-S1F1", "run_id": "main-r01-K2-S1F1-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:18:42.781836+00:00"}
-{"key": "main-r01-K4-S1F2", "run_id": "main-r01-K4-S1F2-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:19:06.519688+00:00"}
-{"key": "main-r01-K1-S1F2", "run_id": "main-r01-K1-S1F2-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:19:29.960961+00:00"}
-{"key": "main-r01-K4-S2F1", "run_id": "main-r01-K4-S2F1-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:19:53.660118+00:00"}
-{"key": "main-r01-K1-S2F1", "run_id": "main-r01-K1-S2F1-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:20:16.653354+00:00"}
-{"key": "main-r01-K3-S2F1", "run_id": "main-r01-K3-S2F1-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:20:40.106129+00:00"}
-{"key": "main-r01-K0-S1F2", "run_id": "main-r01-K0-S1F2-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:21:03.662964+00:00"}
-{"key": "main-r01-K0-S0", "run_id": "main-r01-K0-S0-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:21:27.652833+00:00"}
-{"key": "main-r01-K4-S0", "run_id": "main-r01-K4-S0-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:21:51.800248+00:00"}
-{"key": "main-r01-K2-S2F1", "run_id": "main-r01-K2-S2F1-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:22:15.467131+00:00"}
-{"key": "main-r01-K0-S2F2", "run_id": "main-r01-K0-S2F2-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:22:38.651425+00:00"}
-{"key": "main-r01-K1-S2F2", "run_id": "main-r01-K1-S2F2-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:23:01.768790+00:00"}
-{"key": "main-r01-K3-S2F2", "run_id": "main-r01-K3-S2F2-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:23:29.092775+00:00"}
-{"key": "main-r01-K2-S2F2", "run_id": "main-r01-K2-S2F2-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:23:54.130007+00:00"}
-{"key": "main-r01-K2-S1F2", "run_id": "main-r01-K2-S1F2-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:24:19.213424+00:00"}
-{"key": "main-r02-K4-S1F2", "run_id": "main-r02-K4-S1F2-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:24:41.918976+00:00"}
-{"key": "main-r02-K3-S2F2", "run_id": "main-r02-K3-S2F2-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:25:06.021771+00:00"}
-{"key": "main-r02-K0-S0", "run_id": "main-r02-K0-S0-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:25:30.880351+00:00"}
-{"key": "main-r02-K1-S1F2", "run_id": "main-r02-K1-S1F2-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:25:58.024252+00:00"}
-{"key": "main-r02-K1-S2F1", "run_id": "main-r02-K1-S2F1-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:26:22.819149+00:00"}
-{"key": "main-r02-K2-S1F2", "run_id": "main-r02-K2-S1F2-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:26:46.327176+00:00"}
-{"key": "main-r02-K4-S0", "run_id": "main-r02-K4-S0-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:27:09.765367+00:00"}
-{"key": "main-r02-K3-S1F2", "run_id": "main-r02-K3-S1F2-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:27:32.392142+00:00"}
-{"key": "main-r02-K2-S2F2", "run_id": "main-r02-K2-S2F2-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:27:55.859778+00:00"}
-{"key": "main-r02-K1-S0", "run_id": "main-r02-K1-S0-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:28:19.162496+00:00"}
-{"key": "main-r02-K0-S1F2", "run_id": "main-r02-K0-S1F2-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:28:42.435353+00:00"}
-{"key": "main-r02-K0-S1F1", "run_id": "main-r02-K0-S1F1-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:29:06.604127+00:00"}
-{"key": "main-r02-K0-S2F1", "run_id": "main-r02-K0-S2F1-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:29:30.010837+00:00"}
-{"key": "main-r02-K2-S0", "run_id": "main-r02-K2-S0-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:29:53.119262+00:00"}
-{"key": "main-r02-K3-S2F1", "run_id": "main-r02-K3-S2F1-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:30:17.111796+00:00"}
-{"key": "main-r02-K1-S2F2", "run_id": "main-r02-K1-S2F2-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:30:40.353556+00:00"}
-{"key": "main-r02-K4-S2F1", "run_id": "main-r02-K4-S2F1-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:31:04.424047+00:00"}
-{"key": "main-r02-K3-S1F1", "run_id": "main-r02-K3-S1F1-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:31:27.938553+00:00"}
-{"key": "main-r02-K4-S1F1", "run_id": "main-r02-K4-S1F1-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:31:51.556009+00:00"}
-{"key": "main-r02-K2-S2F1", "run_id": "main-r02-K2-S2F1-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:32:16.856337+00:00"}
-{"key": "main-r02-K1-S1F1", "run_id": "main-r02-K1-S1F1-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:32:41.310415+00:00"}
-{"key": "main-r02-K3-S0", "run_id": "main-r02-K3-S0-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:33:04.866259+00:00"}
-{"key": "main-r02-K2-S1F1", "run_id": "main-r02-K2-S1F1-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:33:28.239138+00:00"}
-{"key": "main-r02-K4-S2F2", "run_id": "main-r02-K4-S2F2-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:33:52.155015+00:00"}
-{"key": "main-r02-K0-S2F2", "run_id": "main-r02-K0-S2F2-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:34:15.597938+00:00"}
+{"key": "main-r01-K4-S1F1", "run_id": "main-r01-K4-S1F1-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:14:48.826229+00:00"}
+{"key": "main-r01-K3-S0", "run_id": "main-r01-K3-S0-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:15:12.458104+00:00"}
+{"key": "main-r01-K1-S0", "run_id": "main-r01-K1-S0-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:15:35.868298+00:00"}
+{"key": "main-r01-K3-S1F2", "run_id": "main-r01-K3-S1F2-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:15:58.840159+00:00"}
+{"key": "main-r01-K0-S1F1", "run_id": "main-r01-K0-S1F1-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:16:22.789800+00:00"}
+{"key": "main-r01-K0-S2F1", "run_id": "main-r01-K0-S2F1-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:16:46.302808+00:00"}
+{"key": "main-r01-K4-S2F2", "run_id": "main-r01-K4-S2F2-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:17:09.656887+00:00"}
+{"key": "main-r01-K1-S1F1", "run_id": "main-r01-K1-S1F1-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:17:33.432925+00:00"}
+{"key": "main-r01-K2-S0", "run_id": "main-r01-K2-S0-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:17:56.385709+00:00"}
+{"key": "main-r01-K3-S1F1", "run_id": "main-r01-K3-S1F1-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:18:19.627038+00:00"}
+{"key": "main-r01-K2-S1F1", "run_id": "main-r01-K2-S1F1-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:18:42.781836+00:00"}
+{"key": "main-r01-K4-S1F2", "run_id": "main-r01-K4-S1F2-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:19:06.519688+00:00"}
+{"key": "main-r01-K1-S1F2", "run_id": "main-r01-K1-S1F2-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:19:29.960961+00:00"}
+{"key": "main-r01-K4-S2F1", "run_id": "main-r01-K4-S2F1-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:19:53.660118+00:00"}
+{"key": "main-r01-K1-S2F1", "run_id": "main-r01-K1-S2F1-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:20:16.653354+00:00"}
+{"key": "main-r01-K3-S2F1", "run_id": "main-r01-K3-S2F1-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:20:40.106129+00:00"}
+{"key": "main-r01-K0-S1F2", "run_id": "main-r01-K0-S1F2-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:21:03.662964+00:00"}
+{"key": "main-r01-K0-S0", "run_id": "main-r01-K0-S0-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:21:27.652833+00:00"}
+{"key": "main-r01-K4-S0", "run_id": "main-r01-K4-S0-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:21:51.800248+00:00"}
+{"key": "main-r01-K2-S2F1", "run_id": "main-r01-K2-S2F1-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:22:15.467131+00:00"}
+{"key": "main-r01-K0-S2F2", "run_id": "main-r01-K0-S2F2-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:22:38.651425+00:00"}
+{"key": "main-r01-K1-S2F2", "run_id": "main-r01-K1-S2F2-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:23:01.768790+00:00"}
+{"key": "main-r01-K3-S2F2", "run_id": "main-r01-K3-S2F2-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:23:29.092775+00:00"}
+{"key": "main-r01-K2-S2F2", "run_id": "main-r01-K2-S2F2-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:23:54.130007+00:00"}
+{"key": "main-r01-K2-S1F2", "run_id": "main-r01-K2-S1F2-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:24:19.213424+00:00"}
+{"key": "main-r02-K4-S1F2", "run_id": "main-r02-K4-S1F2-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:24:41.918976+00:00"}
+{"key": "main-r02-K3-S2F2", "run_id": "main-r02-K3-S2F2-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:25:06.021771+00:00"}
+{"key": "main-r02-K0-S0", "run_id": "main-r02-K0-S0-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:25:30.880351+00:00"}
+{"key": "main-r02-K1-S1F2", "run_id": "main-r02-K1-S1F2-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:25:58.024252+00:00"}
+{"key": "main-r02-K1-S2F1", "run_id": "main-r02-K1-S2F1-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:26:22.819149+00:00"}
+{"key": "main-r02-K2-S1F2", "run_id": "main-r02-K2-S1F2-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:26:46.327176+00:00"}
+{"key": "main-r02-K4-S0", "run_id": "main-r02-K4-S0-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:27:09.765367+00:00"}
+{"key": "main-r02-K3-S1F2", "run_id": "main-r02-K3-S1F2-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:27:32.392142+00:00"}
+{"key": "main-r02-K2-S2F2", "run_id": "main-r02-K2-S2F2-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:27:55.859778+00:00"}
+{"key": "main-r02-K1-S0", "run_id": "main-r02-K1-S0-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:28:19.162496+00:00"}
+{"key": "main-r02-K0-S1F2", "run_id": "main-r02-K0-S1F2-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:28:42.435353+00:00"}
+{"key": "main-r02-K0-S1F1", "run_id": "main-r02-K0-S1F1-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:29:06.604127+00:00"}
+{"key": "main-r02-K0-S2F1", "run_id": "main-r02-K0-S2F1-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:29:30.010837+00:00"}
+{"key": "main-r02-K2-S0", "run_id": "main-r02-K2-S0-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:29:53.119262+00:00"}
+{"key": "main-r02-K3-S2F1", "run_id": "main-r02-K3-S2F1-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:30:17.111796+00:00"}
+{"key": "main-r02-K1-S2F2", "run_id": "main-r02-K1-S2F2-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:30:40.353556+00:00"}
+{"key": "main-r02-K4-S2F1", "run_id": "main-r02-K4-S2F1-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:31:04.424047+00:00"}
+{"key": "main-r02-K3-S1F1", "run_id": "main-r02-K3-S1F1-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:31:27.938553+00:00"}
+{"key": "main-r02-K4-S1F1", "run_id": "main-r02-K4-S1F1-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:31:51.556009+00:00"}
+{"key": "main-r02-K2-S2F1", "run_id": "main-r02-K2-S2F1-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:32:16.856337+00:00"}
+{"key": "main-r02-K1-S1F1", "run_id": "main-r02-K1-S1F1-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:32:41.310415+00:00"}
+{"key": "main-r02-K3-S0", "run_id": "main-r02-K3-S0-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:33:04.866259+00:00"}
+{"key": "main-r02-K2-S1F1", "run_id": "main-r02-K2-S1F1-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:33:28.239138+00:00"}
+{"key": "main-r02-K4-S2F2", "run_id": "main-r02-K4-S2F2-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:33:52.155015+00:00"}
+{"key": "main-r02-K0-S2F2", "run_id": "main-r02-K0-S2F2-t1", "valid": false, "problems": ["dış yük: aynı bilgisayarda başka testler çalıştı (blok 1-2, saate göre karar)"], "finished_utc": "2026-12-22T15:34:15.597938+00:00"}
 {"key": "main-r03-K3-S2F2", "run_id": "main-r03-K3-S2F2-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:34:38.650852+00:00"}
 {"key": "main-r03-K1-S1F1", "run_id": "main-r03-K1-S1F1-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:35:07.809031+00:00"}
 {"key": "main-r03-K1-S1F2", "run_id": "main-r03-K1-S1F2-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T15:35:34.378484+00:00"}
@@ -248,3 +248,53 @@
 {"key": "main-r10-K1-S2F1", "run_id": "main-r10-K1-S2F1-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T16:54:53.973812+00:00"}
 {"key": "main-r10-K1-S2F2", "run_id": "main-r10-K1-S2F2-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T16:55:17.425087+00:00"}
 {"key": "main-r10-K4-S2F2", "run_id": "main-r10-K4-S2F2-t1", "valid": true, "problems": [], "finished_utc": "2026-12-22T16:55:41.601817+00:00"}
+{"key": "main-r01-K4-S1F1", "run_id": "main-r01-K4-S1F1-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:06:16.769867+00:00"}
+{"key": "main-r01-K3-S0", "run_id": "main-r01-K3-S0-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:06:40.626974+00:00"}
+{"key": "main-r01-K1-S0", "run_id": "main-r01-K1-S0-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:07:03.828091+00:00"}
+{"key": "main-r01-K3-S1F2", "run_id": "main-r01-K3-S1F2-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:07:26.894483+00:00"}
+{"key": "main-r01-K0-S1F1", "run_id": "main-r01-K0-S1F1-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:07:50.458808+00:00"}
+{"key": "main-r01-K0-S2F1", "run_id": "main-r01-K0-S2F1-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:08:14.059700+00:00"}
+{"key": "main-r01-K4-S2F2", "run_id": "main-r01-K4-S2F2-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:08:36.821398+00:00"}
+{"key": "main-r01-K1-S1F1", "run_id": "main-r01-K1-S1F1-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:09:01.336270+00:00"}
+{"key": "main-r01-K2-S0", "run_id": "main-r01-K2-S0-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:09:24.146864+00:00"}
+{"key": "main-r01-K3-S1F1", "run_id": "main-r01-K3-S1F1-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:09:47.334577+00:00"}
+{"key": "main-r01-K2-S1F1", "run_id": "main-r01-K2-S1F1-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:10:10.893135+00:00"}
+{"key": "main-r01-K4-S1F2", "run_id": "main-r01-K4-S1F2-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:10:33.830105+00:00"}
+{"key": "main-r01-K1-S1F2", "run_id": "main-r01-K1-S1F2-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:10:56.881559+00:00"}
+{"key": "main-r01-K4-S2F1", "run_id": "main-r01-K4-S2F1-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:11:20.123737+00:00"}
+{"key": "main-r01-K1-S2F1", "run_id": "main-r01-K1-S2F1-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:11:44.059412+00:00"}
+{"key": "main-r01-K3-S2F1", "run_id": "main-r01-K3-S2F1-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:12:07.901649+00:00"}
+{"key": "main-r01-K0-S1F2", "run_id": "main-r01-K0-S1F2-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:12:30.729902+00:00"}
+{"key": "main-r01-K0-S0", "run_id": "main-r01-K0-S0-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:12:53.696970+00:00"}
+{"key": "main-r01-K4-S0", "run_id": "main-r01-K4-S0-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:13:16.341325+00:00"}
+{"key": "main-r01-K2-S2F1", "run_id": "main-r01-K2-S2F1-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:13:39.837155+00:00"}
+{"key": "main-r01-K0-S2F2", "run_id": "main-r01-K0-S2F2-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:14:02.287312+00:00"}
+{"key": "main-r01-K1-S2F2", "run_id": "main-r01-K1-S2F2-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:14:25.054866+00:00"}
+{"key": "main-r01-K3-S2F2", "run_id": "main-r01-K3-S2F2-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:14:48.113998+00:00"}
+{"key": "main-r01-K2-S2F2", "run_id": "main-r01-K2-S2F2-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:15:11.484189+00:00"}
+{"key": "main-r01-K2-S1F2", "run_id": "main-r01-K2-S1F2-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:15:34.446130+00:00"}
+{"key": "main-r02-K4-S1F2", "run_id": "main-r02-K4-S1F2-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:15:58.399765+00:00"}
+{"key": "main-r02-K3-S2F2", "run_id": "main-r02-K3-S2F2-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:16:21.824203+00:00"}
+{"key": "main-r02-K0-S0", "run_id": "main-r02-K0-S0-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:16:45.113303+00:00"}
+{"key": "main-r02-K1-S1F2", "run_id": "main-r02-K1-S1F2-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:17:08.382081+00:00"}
+{"key": "main-r02-K1-S2F1", "run_id": "main-r02-K1-S2F1-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:17:31.703441+00:00"}
+{"key": "main-r02-K2-S1F2", "run_id": "main-r02-K2-S1F2-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:17:54.700838+00:00"}
+{"key": "main-r02-K4-S0", "run_id": "main-r02-K4-S0-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:18:18.461617+00:00"}
+{"key": "main-r02-K3-S1F2", "run_id": "main-r02-K3-S1F2-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:18:42.424486+00:00"}
+{"key": "main-r02-K2-S2F2", "run_id": "main-r02-K2-S2F2-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:19:05.222866+00:00"}
+{"key": "main-r02-K1-S0", "run_id": "main-r02-K1-S0-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:19:28.140573+00:00"}
+{"key": "main-r02-K0-S1F2", "run_id": "main-r02-K0-S1F2-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:19:51.352570+00:00"}
+{"key": "main-r02-K0-S1F1", "run_id": "main-r02-K0-S1F1-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:20:14.327848+00:00"}
+{"key": "main-r02-K0-S2F1", "run_id": "main-r02-K0-S2F1-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:20:37.304819+00:00"}
+{"key": "main-r02-K2-S0", "run_id": "main-r02-K2-S0-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:21:00.748636+00:00"}
+{"key": "main-r02-K3-S2F1", "run_id": "main-r02-K3-S2F1-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:21:24.354864+00:00"}
+{"key": "main-r02-K1-S2F2", "run_id": "main-r02-K1-S2F2-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:21:47.859433+00:00"}
+{"key": "main-r02-K4-S2F1", "run_id": "main-r02-K4-S2F1-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:22:11.191311+00:00"}
+{"key": "main-r02-K3-S1F1", "run_id": "main-r02-K3-S1F1-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:22:34.503846+00:00"}
+{"key": "main-r02-K4-S1F1", "run_id": "main-r02-K4-S1F1-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:22:59.105211+00:00"}
+{"key": "main-r02-K2-S2F1", "run_id": "main-r02-K2-S2F1-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:23:26.627939+00:00"}
+{"key": "main-r02-K1-S1F1", "run_id": "main-r02-K1-S1F1-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:23:52.591648+00:00"}
+{"key": "main-r02-K3-S0", "run_id": "main-r02-K3-S0-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:24:16.387595+00:00"}
+{"key": "main-r02-K2-S1F1", "run_id": "main-r02-K2-S1F1-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:24:42.376856+00:00"}
+{"key": "main-r02-K4-S2F2", "run_id": "main-r02-K4-S2F2-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:25:06.505708+00:00"}
+{"key": "main-r02-K0-S2F2", "run_id": "main-r02-K0-S2F2-t2", "valid": true, "problems": [], "finished_utc": "2026-12-22T18:25:29.113095+00:00"}
