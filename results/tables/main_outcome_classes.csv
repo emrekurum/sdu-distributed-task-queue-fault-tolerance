@@ -1,0 +1,26 @@
+condition,config,class,jobs
+S0,K0,tek denemede tamamlandı,40
+S0,K1,tek denemede tamamlandı,40
+S0,K2,tek denemede tamamlandı,40
+S0,K3,tek denemede tamamlandı,40
+S0,K4,tek denemede tamamlandı,40
+S1F1,K0,tamamlanmadı,40
+S1F1,K1,tamamlanmadı,40
+S1F1,K2,"yeniden yürütme, tek etki",40
+S1F1,K3,"yeniden yürütme, tek etki",40
+S1F1,K4,tamamlanmadı,40
+S1F2,K0,tamamlanmadı,40
+S1F2,K1,"yeniden yürütme, tek etki",40
+S1F2,K2,"yeniden yürütme, tek etki",40
+S1F2,K3,"yeniden yürütme, tek etki",40
+S1F2,K4,"yeniden yürütme, tek etki",40
+S2F1,K0,tek denemede tamamlandı,40
+S2F1,K1,tek denemede tamamlandı,40
+S2F1,K2,çift iş etkisi,40
+S2F1,K3,"yeniden yürütme, tek etki",40
+S2F1,K4,tek denemede tamamlandı,40
+S2F2,K0,tek denemede tamamlandı,40
+S2F2,K1,çift iş etkisi,40
+S2F2,K2,çift iş etkisi,40
+S2F2,K3,"yeniden yürütme, tek etki",40
+S2F2,K4,"yeniden yürütme, tek etki",40

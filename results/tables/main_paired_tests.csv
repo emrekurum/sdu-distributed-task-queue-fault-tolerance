@@ -1,0 +1,14 @@
+question,condition,metric,label,treated,base,blocks,treated_mean,base_mean,difference,difference_low,difference_high,p,p_holm
+H1,S1F1,completed_share,"Tamamlanma, geç ACK",K1,K0,10,0,0,0,0,0,1,1
+H1,S1F1,completed_share,"Tamamlanma, reject açık",K2,K1,10,100,0,100,100,100,0.00195312,0.0253906
+H1,S1F2,completed_share,"Tamamlanma, geç ACK",K1,K0,10,100,0,100,100,100,0.00195312,0.0253906
+H1,S1F2,completed_share,"Tamamlanma, reject açık",K2,K1,10,100,100,0,0,0,1,1
+H2,S2F1,duplicate_share,"Çift etki, atomik koruma",K3,K2,10,0,100,-100,-100,-100,0.00195312,0.0253906
+H2,S2F2,duplicate_share,"Çift etki, atomik koruma",K3,K2,10,0,100,-100,-100,-100,0.00195312,0.0253906
+H2,S2F2,duplicate_share,"Çift etki, atomik koruma",K4,K1,10,0,100,-100,-100,-100,0.00195312,0.0253906
+AS3,S0,write_ms,Yazma süresi (ms),K3,K2,10,2.70081,10.7432,-8.04237,-19.05,2.96522,0.0566406,0.396484
+AS3,S0,write_ms,Yazma süresi (ms),K4,K1,10,3.95258,2.81751,1.13507,-1.24901,3.51915,0.363281,1
+AS3,S0,bg_p50,p50 gecikme (s),K3,K2,10,0.87716,1.22696,-0.349803,-0.818962,0.119357,0.134766,0.808594
+AS3,S0,bg_p50,p50 gecikme (s),K4,K1,10,0.869071,0.88238,-0.0133093,-0.130809,0.10419,0.779297,1
+AS3,S0,throughput,İş hacmi (iş/s),K3,K2,10,162.646,134.006,28.6405,-0.0427047,57.3238,0.0351562,0.28125
+AS3,S0,throughput,İş hacmi (iş/s),K4,K1,10,157.525,162.048,-4.52336,-19.6847,10.638,0.492188,1

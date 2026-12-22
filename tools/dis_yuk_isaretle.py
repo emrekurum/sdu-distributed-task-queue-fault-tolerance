@@ -1,6 +1,7 @@
 """Dış yükle çakışan blokları kontrol noktasında geçersiz işaretler; ham dosyalar silinmez.
 
-Ölçüt sonuç değil zamandır; karar 22 Aralık 2026 15:28 UTC'de verildi (docs/gereksinim-takibi.md). İşaretlenen koşular `dtqlab run main` ile yeniden ölçülür.
+Ölçüt sonuç değil zamandır; karar 22 Aralık 2026 15:28 UTC'de verildi (docs/gereksinim-takibi.md).
+İşaretlenen koşular `dtqlab run main` ile yeniden ölçülür.
 """
 
 import json

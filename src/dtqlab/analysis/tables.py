@@ -79,7 +79,10 @@ def fault_summary_tex(summary: pd.DataFrame) -> str:
 
 
 def _share(hit: int, total: int) -> str:
-    return "NA" if total == 0 else f"{hit}/{total} (\\%{tr(100 * hit / total, 0)})"
+    if total == 0:
+        return "NA"
+    percent = 100 * hit / total
+    return f"{hit}/{total} (\\%{tr(percent, 0 if percent.is_integer() else 1)})"
 
 
 PAIRS = [
@@ -138,13 +141,12 @@ def paired_tests_tex(table: pd.DataFrame) -> str:
     for r in table.itertuples():
         share = r.metric.endswith("share")
         digits = 0 if share else 2
-        interval = (
-            "" if share else f" [{signed(r.difference_low, digits)}; {signed(r.difference_high, digits)}]"
-        )
+        interval = "" if share else f" [{signed(r.difference_low, digits)}; {signed(r.difference_high, digits)}]"
         condition = r.condition if r.condition == "S0" else f"{r.condition[:2]}--{r.condition[2:]}"
         lines.append(
             f"{r.question} & {condition} & {r.label} & {r.treated}$-${r.base} & {tr(r.base_mean, digits)} & "
-            f"{tr(r.treated_mean, digits)} & {signed(r.difference, digits)}{interval} & {p_text(r.p)} & {p_text(r.p_holm)}\\\\"
+            f"{tr(r.treated_mean, digits)} & {signed(r.difference, digits)}{interval} & "
+            f"{p_text(r.p)} & {p_text(r.p_holm)}\\\\"
         )
     return "\n".join(lines) + "\n"
 
@@ -173,7 +175,7 @@ def broker_leftovers(data: Campaign) -> pd.DataFrame:
         }
         for run_id, tasks in targets.items()
     ]
-    merged = pd.DataFrame(rows).merge(data.runs, on="run_id")
+    merged = pd.DataFrame(rows).merge(data.runs[["run_id", "condition", "config"]], on="run_id")
     return merged.groupby(["condition", "config"])[["targets", "unacked", "queued"]].sum().reset_index()
 
 

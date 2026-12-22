@@ -8,7 +8,14 @@ from dtqlab.analysis.style import tr
 
 class Values(dict):
     def number(self, key: str, value: float, digits: int = 0) -> None:
-        self[key] = "NA" if pd.isna(value) else tr(value, digits)
+        """Beş haneden büyük sayılar noktayla gruplanır, eksi işareti matematik kipinde yazılır."""
+        if pd.isna(value):
+            self[key] = "NA"
+            return
+        text = tr(abs(value), digits)
+        if digits == 0 and abs(value) >= 10_000:
+            text = f"{round(abs(value)):,}".replace(",", ".")
+        self[key] = f"$-${text}" if value < 0 and text.strip("0,") else text
 
     def to_tex(self) -> str:
         lines = [f"\\defval{{{key}}}{{{value}}}" for key, value in sorted(self.items())]
@@ -30,7 +37,7 @@ def fault_values(values: Values, summary: pd.DataFrame, load: pd.DataFrame, test
         key = f"{r.condition}.{r.config}"
         for column in ("targets", "completed", "multi", "duplicate", "by_b", "b_wrote", "recovered", "runs"):
             values.number(f"{key}.{column}", getattr(r, column))
-        values.number(f"{key}.by_b_pct", 100 * r.by_b / r.targets)
+        values.number(f"{key}.by_b_pct", 100 * r.by_b / r.targets, 1)
         values.number(f"{key}.by_b_low", 100 * r.by_b_low)
         values.number(f"{key}.by_b_high", 100 * r.by_b_high)
         for column in ("recovery_median", "recovery_min", "recovery_max", "recovery_mean", "recovery_p95"):

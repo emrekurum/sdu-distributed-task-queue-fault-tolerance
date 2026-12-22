@@ -70,17 +70,13 @@ def recovery(jobs: pd.DataFrame, visibility_timeout_s: float) -> Figure:
                 label=fault,
             )
         ax.axhline(visibility_timeout_s, color=MUTED, lw=0.7, ls=(0, (4, 3)))
-        ax.set_yscale("log")
         ax.set_xticks(range(5), CONFIGS)
         ax.set_xlim(-0.6, 4.6)
         ax.set_title(title)
-    axes[0].set_ylim(0.03, 40)
-    axes[0].set_yticks([0.1, 1, 10], ["0,1", "1", "10"])
-    axes[0].minorticks_off()
-    axes[1].minorticks_off()
-    axes[0].set_ylabel("Kurtarma süresi (s, log)")
-    axes[1].text(4.55, visibility_timeout_s * 1.6, "visibility timeout", ha="right", fontsize=6.5, color=MUTED)
-    axes[0].legend(loc="lower left", handletextpad=0.1, borderpad=0)
+    axes[0].set_ylim(0, 13)
+    axes[0].set_ylabel("Kurtarma süresi (s)")
+    axes[1].text(4.55, visibility_timeout_s + 1.3, "görünürlük süresi", ha="right", fontsize=6.5, color=MUTED)
+    axes[0].legend(loc="center left", handletextpad=0.1, borderpad=0)
     fig.tight_layout(w_pad=0.6)
     return fig
 
@@ -105,7 +101,7 @@ def background_latency(runs: pd.DataFrame) -> Figure:
                         fontsize=6,
                         color=MUTED,
                     )
-        ax.set_yticks(range(len(order), 0, -1), order)
+        ax.set_yticks(range(len(order), 0, -1), [c if c == "S0" else f"{c[:2]}–{c[2:]}" for c in order])
         ax.set_ylim(0.4, len(order) + 0.7)
         ax.grid(axis="x")
         ax.grid(axis="y", visible=False)
@@ -143,10 +139,10 @@ def visibility(jobs: pd.DataFrame) -> Figure:
     fig, axes = plt.subplots(1, 2, figsize=(COLUMN_IN, 2.1), width_ratios=[1.6, 1])
     line = np.array([0, 45])
     axes[0].plot(line, line, color=MUTED, lw=0.7, ls=(0, (4, 3)))
-    axes[0].text(27, 21, "süre = timeout", fontsize=6.5, color=MUTED, rotation=38, ha="center", va="center")
+    axes[0].text(27, 21, "kurtarma = görünürlük", fontsize=6.5, color=MUTED, rotation=38, ha="center", va="center")
     axes[0].scatter(fast["visibility_timeout_s"], fast["recovery_s"], s=12, color=ORANGE, alpha=0.7, linewidths=0)
     axes[0].set(
-        xlabel="Visibility timeout (s)",
+        xlabel="Görünürlük süresi (s)",
         ylabel="Kurtarma süresi (s)",
         xticks=[5, 10, 20, 40],
         xlim=(0, 45),
@@ -170,7 +166,7 @@ def visibility(jobs: pd.DataFrame) -> Figure:
         xlim=(-0.5, 1.5),
         ylim=(0, 130),
         xlabel="Tarama periyodu",
-        title="Timeout = 10 s",
+        title="Görünürlük süresi 10 s",
     )
     fig.tight_layout(w_pad=0.6)
     return fig
@@ -196,7 +192,7 @@ def retry(jobs: pd.DataFrame) -> Figure:
     policies, names = ["none", "fixed", "exponential"], ["yok", "sabit\n1 s × 3", "üstel\n1, 2, 4 s"]
     faulty = jobs[jobs["params"].str.contains("outage_ms")]
     fig, axes = plt.subplots(1, 2, figsize=(COLUMN_IN, 2.1), sharey=True)
-    panels = (("succeeded", "Başarıyla biten (%)"), ("duplicate_effect", "Çift iş etkisi (%)"))
+    panels = (("succeeded", "Hatasız biten (%)"), ("duplicate_effect", "Çift iş etkisi (%)"))
     for ax, (column, title) in zip(axes, panels, strict=True):
         for guard, offset, color, label in (
             ("none", -0.19, GRAY, "korumasız"),

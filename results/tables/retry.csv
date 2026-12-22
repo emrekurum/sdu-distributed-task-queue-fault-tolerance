@@ -1,0 +1,7 @@
+policy,guard,runs,jobs,succeeded,with_effect,duplicate,attempts_mean,finish_p50,finish_p95
+none,none,5,393,0,194,0,1,,
+none,atomic,5,393,0,194,0,1,,
+fixed,none,5,393,208,297,194,3.53944,2.7926,4.07638
+fixed,atomic,5,393,210,298,0,3.52926,2.8867,4.10704
+exponential,none,5,393,393,393,194,3.34351,4.15609,8.18633
+exponential,atomic,5,393,393,393,0,3.34351,4.16925,8.18506

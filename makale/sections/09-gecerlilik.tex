@@ -4,7 +4,9 @@
 
 ACK gözlemi iki kaynaktan yapıldı: ana süreçteki onay çağrısı ve Redis'teki \code{unacked} kaydı. Onay paketinin ağdaki anı ölçülmedi. Gözlem kayıtları göreve küçük bir ek yük bindirir; yük bütün yapılandırmalarda aynıdır, bu yüzden farkları değil mutlak gecikmeleri etkiler. Gözlem bağlantısında \code{synchronous\_commit} kapalıdır; worker ölümü bu kayıtları silmez, ancak PostgreSQL çökseydi son olaylar yitebilirdi.
 
-\textbf{Ölçüm geçerliliği.} İzleme penceresi 20~s'dir. Pencere sonunda bulunmayan bir sonuç, tek başına kalıcı kayıp kanıtı değildir. Bu nedenle pencere sonunda broker'daki mesajlara da bakıldı: ana deneyde teslim edilmiş veya kuyrukta bekleyen \val{leftover.total} hedef mesaj vardı. Tamamlanmayan işleri yeniden başlatacak bir mesaj kalmamıştı.
+\textbf{Ölçüm geçerliliği.} İzleme penceresi 20~s'dir. Pencere sonunda bulunmayan bir sonuç, tek başına kalıcı kayıp kanıtı değildir. Bu nedenle pencere sonunda broker'daki mesajlara da bakıldı: ana deneyde teslim edilmiş ya da kuyrukta bekleyen hedef mesaj sayısı \val{leftover.total} oldu. Tamamlanmayan işleri yeniden başlatacak bir mesaj kalmamıştı.
+
+Süreler, yazmaların zaman zaman onlarca milisaniye duraksadığı kişisel bir bilgisayarda ölçüldü. Bu duraklamalar yeniden ölçülen bloklarda da görüldü ve koşular bu nedenle elenmedi. Tamamlanma ve çift kayıt sonuçlarını değiştirmediler, fakat yazma maliyeti karşılaştırmasının gücünü düşürdüler.
 
 \textbf{Dış geçerlilik.} Bütün bileşenler tek bilgisayarda çalıştı. Ağ bölünmesi, broker kaybı, disk arızası ve makinenin tümüyle kapanması incelenmedi. Worker sayısı, eşzamanlılık ve iş süresi tek değerde tutuldu. Görünürlük süresi varsayılandan (3600~s) çok küçük seçildi. Üretimde değer büyüdükçe konteyner kaybından sonraki bekleme de büyür. Redis kalıcılığı kapalıydı; broker'ın yeniden başlaması kapsam dışıdır.
 

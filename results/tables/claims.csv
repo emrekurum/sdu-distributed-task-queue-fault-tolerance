@@ -1,0 +1,33 @@
+section,text,holds
+Sonuçlar,S0'da bütün işler tamamlandı,True
+Sonuçlar,Arka planda hiçbir iş kaybolmadı,True
+Sonuçlar,Arka planda çoklu deneme ve çift kayıt yok,True
+Sonuçlar,"S1-F1: K0, K1 ve K4 hiçbir hedefi kurtarmadı",True
+Sonuçlar,S1-F1: K2 ve K3 bütün hedefleri tamamladı,True
+Sonuçlar,S1-F2: K0 hiçbir hedefi kurtarmadı,True
+Sonuçlar,S1-F2: K1-K4 bütün hedefleri kurtardı,True
+Sonuçlar,S1-F2: bütün yeniden yürütmeler B'de,True
+Sonuçlar,S1-F1: işlerin bir bölümünü A geri aldı,True
+Sonuçlar,S2: tamamlanma her yapılandırmada tam,True
+Sonuçlar,S2: korumasız yeniden yürütülen her hedef çift kayıt,True
+Sonuçlar,K0 ile S2-F1'deki K1 yeniden yürütülmedi,True
+Sonuçlar,Atomik korumada hiç çift kayıt yok,True
+Sonuçlar,S2-F2: K3 ve K4 B'de yeniden yürütüldü,True
+Sonuçlar,S2-F2: K3 ve K4'te B yeni satır yazmadı,True
+Sonuçlar,F2 kurtarması F1'den beş kattan fazla uzun,True
+Sonuçlar,F2 kurtarması 11 s'yi aşmıyor,True
+Sonuçlar,F2'de K0'ın en yavaş arka plan işi K1'in yaklaşık üç katı,True
+Sonuçlar,Pencere sonunda broker'da hedef mesaj kalmadı,True
+E1,Bütün hedefler kurtarıldı,True
+E1,Süre visibility timeout ile artıyor,True
+E1,1 s taramada ek bekleme 2 s'nin altında,True
+E1,Varsayılan tarama ortancayı büyütüyor,True
+E2,Bütün hedefler kurtarıldı,True
+E2,Kurtarma süresi kuyrukla büyüyor,True
+E3,Retry kapalıyken hatasız biten yok,True
+E3,Atomik korumada çift kayıt yok,True
+E3,Üstel politika sabitten çok işi bitirdi,True
+E3,Korumasız retry çift kayıt üretti,True
+E4,Korumasız yazmada bütün çiftler iki satırlı,True
+E4,SELECT+INSERT çift kayıt üretebiliyor,True
+E4,ON CONFLICT ile ikinci satır ve eksik kayıt yok,True

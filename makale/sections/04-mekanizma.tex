@@ -3,12 +3,12 @@
 \subsection{Bileşenler}
 Düzenek beş bileşenden oluşur (Şekil~\ref{fig:arch}): görevleri yayımlayan ve arızayı uygulayan yürütücü, Redis broker, ayrı konteynerlerde çalışan Worker A ve Worker B ile PostgreSQL. Worker'lar bellek veya dosya paylaşmaz, birbirine doğrudan görev aktarmaz; iletişim yalnızca ağ üzerinden Redis ve PostgreSQL bağlantılarıyla gerçekleşir. Her worker bir ana süreç ve dört \eng{prefork} çocuk sürecinden oluşur. Mesajları ana süreç alır ve onaylar, görev fonksiyonunu çocuk süreç yürütür. Bu ayrım, F1 ile F2'nin neden farklı sonuç verdiğini anlamak için gereklidir.
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\resizebox{\columnwidth}{!}{\input{figures/architecture.tex}}
+\resizebox{0.8\textwidth}{!}{\input{figures/architecture.tex}}
 \caption{Deney düzeneği. Arıza yalnızca Worker A'ya uygulanır; F1 bir çocuk süreci, F2 konteynerin tamamını durdurur. Yürütücü kanıtı worker'lardan bağımsız olarak Redis ve PostgreSQL'den okur.}
 \label{fig:arch}
-\end{figure}
+\end{figure*}
 
 \subsection{Mesajın Redis üzerindeki yaşam döngüsü}
 Redis'te AMQP benzeri yerleşik bir onay mekanizması yoktur; Kombu bunu kendi veri yapılarıyla kurar~\cite{kombusource}. Worker mesajı \code{BRPOP} ile kuyruk listesinden çıkarır ve bir kopyasını \code{unacked} adlı \eng{hash} yapısına, teslim zamanını da \code{unacked\_index} adlı sıralı kümeye yazar. Onay bu iki kaydı siler. Yayımlama \code{LPUSH}, tüketim \code{BRPOP} ile yapıldığından liste ilk giren ilk çıkar sırasıyla boşalır.

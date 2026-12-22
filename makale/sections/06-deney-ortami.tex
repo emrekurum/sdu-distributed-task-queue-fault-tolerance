@@ -2,7 +2,7 @@
 \subsection{Donanım ve yazılım}
 Deneyler AMD Ryzen 5 5600 işlemcili, 32~GB bellekli bir Windows 11 bilgisayarda, WSL~2 üzerindeki Docker Engine 29.9.3 ile yapıldı. Docker sanal makinesine 12 mantıksal çekirdek ve yaklaşık 6~GB bellek ayrılmıştı. Python 3.13.18, Celery 5.7.0, Kombu 5.7.0, billiard 4.3.2, redis-py 8.2.1, Redis 8.8.6 ve PostgreSQL 18.7 kullanıldı. Sürümler imaj ve bağımlılık dosyalarında sabitlendi; Python, Celery, Kombu, billiard ve redis-py sürümleri ayrıca her koşuda çalışan worker'dan okunup kaydedildi.
 
-Deney kendi Compose projesi, ağı ve veri birimiyle yalıtıldı. Worker konteynerleri her koşuda yeniden açıldı. Koşu bitiminde yalnızca o koşunun önekini taşıyan Redis anahtarları silindi.
+Deney kendi Compose projesi, ağı ve veri birimiyle yalıtıldı. Worker konteynerleri her koşuda yeniden açıldı. Koşu bitiminde yalnızca o koşunun önekini taşıyan Redis anahtarları silindi. Aynı Docker ortamında başka projelere ait, deneye bağlı olmayan konteynerler açık kaldı.
 
 \begin{table}[t]
 \caption{Ana deneyin sabit parametreleri.}
@@ -32,4 +32,6 @@ Düzenek ölçümden önce otomatik testlerle sınandı. Birim testleri yapılan
 
 Pilot 25 koşul, 3 tekrar ve koşu başına 50 işle yapıldı: \val{pilot.runs} geçerli, \val{pilot.invalid} geçersiz koşu. Pilotun amacı oran yayımlamak değil, ölçüm aracını sınamaktı. Ana deney 10 tekrar bloğundan oluştu; her blok 25 koşulun tamamını, bloğa özgü tohumla karıştırılmış sırada içerdi. Toplam \val{main.runs} geçerli koşuda \val{main.jobs} mantıksal iş, \val{main.attempts} yürütme denemesi ve \val{main.events} olay kaydedildi; \val{main.invalid} koşu geçersiz sayıldı ve yeniden ölçüldü.
 
-Geçersiz sayılan koşular ilk iki bloğun tamamıdır. Bu bloklar ölçülürken aynı bilgisayarda başka testler çalışıyordu. Yeniden ölçülecek koşular sonuca göre değil saate göre seçildi. Karar verilirken yalnızca yük etkisini anlamak için yazma sürelerine bakılmış, hedef işlerin sonuçları incelenmemişti. Çakışan zaman aralığına değen iki bloğun 50 koşusu da bütün deneyler bittikten sonra sessiz ortamda yinelendi. İlk ölçümlerin ham kayıtları saklandı.%YENIDEN-OLCUM Arızalı koşullarda doğrulanmış hedef iş sayısı koşul başına 40'tır.
+Geçersiz sayılan koşular ilk iki bloğun tamamıdır. Bu bloklar ölçülürken aynı bilgisayarda başka testler çalışıyordu. Yeniden ölçülecek koşular sonuca göre değil saate göre seçildi. Karar verilirken yalnızca yük etkisini anlamak için yazma sürelerine bakılmış, hedef işlerin sonuçları incelenmemişti. Çakışan zaman aralığına değen iki bloğun 50 koşusu da bütün deneyler bittikten sonra, başka test çalışmazken yinelendi. İlk ölçümlerin ham kayıtları saklandı. İki ölçüm karşılaştırıldığında 50 koşunun hepsinde tamamlanan, yeniden yürütülen ve çift kayıt bırakan hedef sayısı aynı çıktı; altı koşuda yalnızca işi A'nın mı B'nin mi geri aldığı değişti. Yani yineleme sonuç sınıflarını değiştirmedi.
+
+Arızalı koşullarda doğrulanmış hedef iş sayısı koşul başına 40'tır.

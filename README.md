@@ -7,7 +7,22 @@ Dağıtık Sistemler, 2026–2027 Güz · Ders sorumlusu: Doç. Dr. Asım Sinan 
 
 [Final makalesi](makale/main.pdf) · [Vize raporu](vize/main.pdf) · [Yeniden üretim](docs/yeniden-uretim.md) · [Gereksinim takibi](docs/gereksinim-takibi.md)
 
-<!-- SONUCLAR -->
+## Sonuçlar
+
+Beş yapılandırma ve beş arıza koşulu, onar tekrarla 250 geçerli koşuda ölçüldü; dört ek deneyde 95 koşu daha yapıldı.
+
+![Arıza koşullarında tamamlanma ve çift iş etkisi](results/figures/fig_outcomes.png)
+
+| Soru | Ölçülen |
+|---|---|
+| Geç ACK tek başına yeterli mi? | Konteyner kaybında 40/40 hedefi kurtardı, çocuk süreç kaybında 0/40 |
+| `reject_on_worker_lost` ne değiştirdi? | Çocuk süreç kaybında 40/40 hedef tamamlandı |
+| Commit sonrası arızada ne oldu? | Korumasız yeniden yürütülen işlerin hepsi çift kayıt bıraktı |
+| Atomik yazma neyi önledi? | Yeniden yürütmeyi değil, ikinci satırı: hiçbir koşuda çift kayıt yok |
+| Kurtarma ne kadar sürdü? (ortanca, K2, commit öncesi) | Çocuk süreç kaybında 1,80 s, konteyner kaybında 10,11 s |
+| Süreyi ne belirledi? | İlkinde kuyruk uzunluğu, ikincisinde görünürlük süresi ve tarama periyodu |
+
+Atomik yazmanın maliyeti için güvenilir bir fark saptanamadı; ölçüm gürültüsü maliyetin olmadığını söylemeye de izin vermiyor. Bütün tablolar [`results/tables/`](results/tables), şekiller [`results/figures/`](results/figures) altındadır.
 
 ## Düzenek
 

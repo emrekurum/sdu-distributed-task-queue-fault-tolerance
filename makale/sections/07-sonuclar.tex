@@ -8,7 +8,7 @@ Tablo~\ref{tab:main} dört arıza koşulunda hedef işlerin sonuçlarını, Şek
 \toprule
 Arıza & Kod & Tamamlanan & Çoklu deneme & Çift iş etkisi & B devri & B yeni satır yazdı & Tümü tamamlanan koşu & Kurtarma (s)\\
 \midrule
-\input{generated/main_fault_summary}
+\rows{main_fault_summary}
 \end{tabular}
 \label{tab:main}
 \end{table*}
@@ -44,8 +44,8 @@ K0 ve S2--F1'deki K1 çift kayıt üretmedi. Bunun nedeni koruma değil, işin h
 \subsection{AS3: Atomik korumanın etkisi ve maliyeti}
 Atomik koruma açıkken hiçbir koşulda çift kayıt oluşmadı. S2--F2'de K3 ve K4'ün bütün hedefleri B tarafından yeniden yürütüldü (\val{S2F2.K3.by_b}/\val{S2F2.K3.targets} ve \val{S2F2.K4.by_b}/\val{S2F2.K4.targets}), fakat B hiç yeni satır yazmadı. Koruma yeniden yürütmeyi değil, yeniden yürütmenin kalıcı etkisini engeller.
 
-Maliyet S0'da, aynı bloktaki koşular eşleştirilerek ölçüldü (Şekil~\ref{fig:write}, Tablo~\ref{tab:tests}). Yazma süresindeki ortalama fark K3$-$K2 için \val{test.S0.write_ms.K3-K2.diff}~ms (\%95 GA \val{test.S0.write_ms.K3-K2.low}--\val{test.S0.write_ms.K3-K2.high}; Holm düzeltmeli $p=\val{test.S0.write_ms.K3-K2.p_holm}$), K4$-$K1 için \val{test.S0.write_ms.K4-K1.diff}~ms (\%95 GA \val{test.S0.write_ms.K4-K1.low}--\val{test.S0.write_ms.K4-K1.high}; $p=\val{test.S0.write_ms.K4-K1.p_holm}$) oldu.
-%MALIYET-YORUM
+Maliyet S0'da, aynı bloktaki koşular eşleştirilerek ölçüldü (Şekil~\ref{fig:write}, Tablo~\ref{tab:tests}). Yazma süresindeki ortalama fark K3$-$K2 için \val{test.S0.write_ms.K3-K2.diff}~ms (\%95 GA [\val{test.S0.write_ms.K3-K2.low}; \val{test.S0.write_ms.K3-K2.high}]; Holm düzeltmeli $p$ = \val{test.S0.write_ms.K3-K2.p_holm}), K4$-$K1 için \val{test.S0.write_ms.K4-K1.diff}~ms (\%95 GA [\val{test.S0.write_ms.K4-K1.low}; \val{test.S0.write_ms.K4-K1.high}]; $p$ = \val{test.S0.write_ms.K4-K1.p_holm}) oldu.
+İki aralık da sıfırı içerir. K3$-$K2 farkının eksi çıkması korumanın yazmayı hızlandırdığını göstermez: ortalamayı K2'nin iki koşusundaki yazma duraklamaları belirledi (Şekil~\ref{fig:write}). Daha küçük duraklamalar koruma açık koşularda da görüldü. Gecikme ve iş hacmi farkları için de düzeltilmiş p değerleri 0{,}05'in üzerindedir. Bu veriyle bir maliyet saptanamadı, ancak maliyetin olmadığı da gösterilmedi; K4$-$K1 aralığı ortalama \val{test.S0.write_ms.K4-K1.high}~ms'ye varan bir artışla uyumludur.
 
 \begin{figure}[t]
 \centering
@@ -61,24 +61,24 @@ Maliyet S0'da, aynı bloktaki koşular eşleştirilerek ölçüldü (Şekil~\ref
 \toprule
 Konu & Koşul & Ölçüm & Karşılaştırma & Temel & Değişen & Fark & $p$ & $p_{\mathrm{Holm}}$\\
 \midrule
-\input{generated/main_paired_tests}
+\rows{main_paired_tests}
 \bottomrule
 \end{tabular}
 \label{tab:tests}
 \end{table*}
 
 \subsection{AS4: Arıza türü ve kurtarma süresi}
-İki arıza türünün kurtarma süreleri arasında yaklaşık bir büyüklük mertebesine varan fark vardır (Şekil~\ref{fig:recovery}). S1'de K2 için ortanca F1'de \val{S1F1.K2.recovery_median}~s, F2'de \val{S1F2.K2.recovery_median}~s'dir. F1'de ana süreç çocuğun öldüğünü hemen fark edip mesajı geri koyar. F2'de bunu yapacak kimse kalmaz; B, 10~s'lik görünürlük süresinin dolmasını ve ardından gelen taramayı bekler. F2 süreleri \val{S1F2.K2.recovery_min}--\val{S1F2.K2.recovery_max}~s aralığındadır ve Denklem~\ref{eq:recovery} ile uyumludur.
+Konteyner kaybında kurtarma, çocuk süreç kaybındakinden beş kattan fazla uzun sürdü (Şekil~\ref{fig:recovery}). S1'de K2 için ortanca F1'de \val{S1F1.K2.recovery_median}~s, F2'de \val{S1F2.K2.recovery_median}~s'dir. F1'de ana süreç çocuğun öldüğünü hemen fark edip mesajı geri koyar; süreyi, sıranın sonuna giren mesajın önündeki işler belirler (bkz. E2). F2'de bunu yapacak kimse kalmaz; B, 10~s'lik görünürlük süresinin dolmasını ve ardından gelen taramayı bekler. F2 süreleri \val{S1F2.K2.recovery_min}--\val{S1F2.K2.recovery_max}~s aralığındadır. Bazı değerlerin 10~s'nin altında kalması Denklem~\ref{eq:recovery} ile uyumludur: görünürlük süresi arızada değil, mesaj worker'a teslim edildiğinde başlar.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{generated/fig_recovery}
-\caption{Yeniden yürütülen hedeflerin kurtarma süresi (logaritmik eksen). Her nokta bir iştir. Yeniden yürütme olmayan yapılandırmalarda nokta yoktur.}
+\caption{Yeniden yürütülen hedeflerin kurtarma süresi. Her nokta bir iştir. Yeniden yürütme olmayan yapılandırmalarda nokta yoktur.}
 \label{fig:recovery}
 \end{figure}
 
 \subsection{Arka plan işlerine etkisi}
-Arıza anında A'da çalışmayan işler de etkilenebilir (Tablo~\ref{tab:load}, Şekil~\ref{fig:latency}). Hiçbir koşulda arka plan işi kaybolmadı veya çift yazılmadı. Buna karşılık K0'da konteyner kaybında en yavaş arka plan işi ortanca \val{load.S1F2.K0.bg_max}~s sürdü; K1'de bu değer \val{load.S1F2.K1.bg_max}~s'dir. Erken ACK'te hedefler onaylandığı için A'nın \eng{prefetch} hakkı boşalır ve ana süreç dört yeni mesajı daha önceden alır. Bu mesajlar henüz çocuk sürece verilmediğinden onaylanmamıştır; konteyner ölünce görünürlük süresi dolana kadar bekler. Geç ACK'te hak, tutulan hedeflerle dolu olduğundan A yeni mesaj almamıştır. Dört iş, 296 işin \%1{,}4'üdür ve p95'te görünmez; en yavaş işe bakılmasaydı fark edilmeyecekti.
+Arıza anında A'da çalışmayan işler de etkilenebilir (Tablo~\ref{tab:load}, Şekil~\ref{fig:latency}). Hiçbir koşulda arka plan işi kaybolmadı veya çift yazılmadı. Buna karşılık K0'da konteyner kaybında en yavaş arka plan işi ortanca \val{load.S1F2.K0.bg_max}~s sürdü; K1'de bu değer \val{load.S1F2.K1.bg_max}~s, yani yaklaşık üçte biridir. Erken ACK'te hedefler onaylandığı için A'nın \eng{prefetch} hakkı boşalır ve ana süreç dört yeni mesajı daha önceden alır. Bu mesajlar henüz çocuk sürece verilmediğinden onaylanmamıştır; konteyner ölünce görünürlük süresi dolana kadar bekler. Geç ACK'te hak, tutulan hedeflerle dolu olduğundan A yeni mesaj almamıştır. Dört iş, 296 işin \%1{,}4'üdür ve p95'te görünmez; en yavaş işe bakılmasaydı fark edilmeyecekti.
 
 \begin{figure}[t]
 \centering
@@ -94,7 +94,7 @@ Arıza anında A'da çalışmayan işler de etkilenebilir (Tablo~\ref{tab:load},
 \toprule
 Koşul & Kod & Tamam. & Çoklu & Çift & p50 & p95 & En çok & Hacim\\
 \midrule
-\input{generated/main_load_summary}
+\rows{main_load_summary}
 \end{tabular}
 \label{tab:load}
 \end{table}
@@ -107,9 +107,9 @@ Tarama yaklaşık 1~s'de bir yapıldığında kurtarma süresi görünürlük s�
 \centering\scriptsize\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}rrrcccc@{}}
 \toprule
-\makecell{Timeout\\(s)} & \makecell{Tarama\\(s)} & \makecell{Pencere\\(s)} & Koşu & \makecell{Kurtarılan\\hedef} & \makecell{Ortanca\\(s)} & \makecell{En az--en çok\\(s)}\\
+\makecell{Görünürlük\\(s)} & \makecell{Tarama\\(s)} & \makecell{Pencere\\(s)} & Koşu & \makecell{Kurtarılan\\hedef} & \makecell{Ortanca\\(s)} & \makecell{En az--en çok\\(s)}\\
 \midrule
-\input{generated/visibility}
+\rows{visibility}
 \bottomrule
 \end{tabular}
 \label{tab:visibility}
@@ -123,7 +123,7 @@ Tarama yaklaşık 1~s'de bir yapıldığında kurtarma süresi görünürlük s�
 \end{figure}
 
 \subsection{E2: Reddedilen mesaj sıranın sonuna gider}
-Çocuk süreç kaybında mesaj hemen geri konur, ancak sıranın sonuna. Arka planda iş yokken ortanca kurtarma \val{backlog.n0.median}~s, 600 iş yayımlanmışken \val{backlog.n600.median}~s oldu (Tablo~\ref{tab:backlog}, Şekil~\ref{fig:backlog}). Süre, arıza anında kuyrukta bekleyen iş sayısıyla birlikte büyüdü. F1'deki kurtarma bu yüzden ``anlık'' değil, kuyruğun boşalma süresi kadardır.
+Çocuk süreç kaybında mesaj hemen geri konur, ancak sıranın sonuna. Arka planda iş yokken ortanca kurtarma \val{backlog.n0.median}~s, 600 iş yayımlanmışken \val{backlog.n600.median}~s oldu (Tablo~\ref{tab:backlog}, Şekil~\ref{fig:backlog}). Süre, arıza anında kuyrukta bekleyen iş sayısıyla birlikte büyüdü. 300 işlik düzeyin bir koşusunda süre \val{backlog.n300.max}~s'ye çıktı. Bu koşunun kayıtlarında çok sayıda yazmanın 100~ms'yi aştığı, yani veritabanının duraklayıp kuyruğun geç boşaldığı görülür; koşu geçerlilik ölçütlerini sağladığı için çıkarılmadı. F1'deki kurtarma ``anlık'' değil, kuyruğun boşalma süresi kadardır.
 
 \begin{table}[t]
 \caption{E2: K2, S1--F1'de kuyruk uzunluğuna göre kurtarma süresi. Her düzeyde beş koşu.}
@@ -132,7 +132,7 @@ Tarama yaklaşık 1~s'de bir yapıldığında kurtarma süresi görünürlük s�
 \toprule
 \makecell{Yayımlanan\\arka plan işi} & \makecell{Arızada bekleyen\\(ortanca)} & \makecell{Kurtarılan\\hedef} & \makecell{Ortanca\\(s)} & \makecell{En az--en çok\\(s)}\\
 \midrule
-\input{generated/backlog}
+\rows{backlog}
 \bottomrule
 \end{tabular}
 \label{tab:backlog}
@@ -148,6 +148,8 @@ Tarama yaklaşık 1~s'de bir yapıldığında kurtarma süresi görünürlük s�
 \subsection{E3: Uygulama düzeyinde retry}
 Bu deneyde worker ölmedi; görev kodu yapay bir bağımlılık kesintisinde hata verdi (Tablo~\ref{tab:retry}, Şekil~\ref{fig:retry}). Retry kapalıyken kesintiye uğrayan işlerin hiçbiri hatasız bitmedi. Hatasız bitme oranı korumalı koşularda sabit beklemede \%\val{retry.fixed.atomic.succeeded_pct}, üstel beklemede \%\val{retry.exponential.atomic.succeeded_pct} oldu. Sabit bekleme toplam 3~s, üstel bekleme 7~s'ye kadar dayanır; kesintiler en çok 6~s sürdüğü için farkın kaynağı politikanın adı değil, kapsadığı toplam süredir.
 
+Sabit politikadaki daha kısa bitiş süresi hız göstergesi değildir; uzun kesintiye denk gelip biten bir iş olmadığından ortanca yalnızca kısa kesintileri kapsar.
+
 Commit sonrası oluşan hatalarda retry, worker arızasındaki sorunun aynısını doğurdu: korumasız sabit politikada kesintiye uğrayan işlerin \%\val{retry.fixed.none.duplicate_pct}'i, üstel politikada \%\val{retry.exponential.none.duplicate_pct}'i birden çok satır yazdı. Atomik korumayla bu sayı sıfırdır.
 
 \begin{table}[t]
@@ -157,7 +159,7 @@ Commit sonrası oluşan hatalarda retry, worker arızasındaki sorunun aynısın
 \toprule
 Retry & Koruma & Hatasız biten & Etki & Çift & Süre (s)\\
 \midrule
-\input{generated/retry}
+\rows{retry}
 \bottomrule
 \end{tabular}
 \label{tab:retry}
@@ -172,7 +174,7 @@ Retry & Koruma & Hatasız biten & Etki & Çift & Süre (s)\\
 
 \subsection{E4: Aynı işin eşzamanlı yazılması}
 \label{sec:race}
-Aynı işin iki denemesi yazmadan hemen önce buluşturuldu (Tablo~\ref{tab:race}). Korumasız yazmada bütün çiftler, \code{SELECT} sonrası \code{INSERT} yönteminde \val{race.check_then_insert.pairs} çiftin \val{race.check_then_insert.duplicate}'i (\%\val{race.check_then_insert.duplicate_pct}) iki satır üretti. \code{ON CONFLICT} ile \val{race.atomic.pairs} çiftin hiçbirinde ikinci satır veya eksik kayıt oluşmadı.
+Aynı işin iki denemesi yazmadan hemen önce buluşturuldu (Tablo~\ref{tab:race}). Korumasız yazmada bütün çiftler, \code{SELECT} sonrası \code{INSERT} yönteminde de \val{race.check_then_insert.pairs} çiftin \val{race.check_then_insert.duplicate}'ü iki satır üretti. Oranın bu kadar yüksek olması denemelerin bilerek buluşturulmasındandır; doğal yükte yarışın ne sıklıkta görüleceğini göstermez, yalnızca \code{SELECT} denetiminin onu engellemediğini gösterir. \code{ON CONFLICT} ile \val{race.atomic.pairs} çiftin hiçbirinde ikinci satır veya eksik kayıt oluşmadı.
 
 \begin{table}[t]
 \caption{E4: aynı işin iki denemesi birlikte bırakıldığında çift kayıt. Her yöntemde beş koşu.}
@@ -181,7 +183,7 @@ Aynı işin iki denemesi yazmadan hemen önce buluşturuldu (Tablo~\ref{tab:race
 \toprule
 Yöntem & Çift & \makecell{A ve B'ye\\dağılan} & \makecell{İki satırlı\\çift} & \makecell{Çift kayıtlı\\koşu}\\
 \midrule
-\input{generated/race}
+\rows{race}
 \bottomrule
 \end{tabular}
 \label{tab:race}

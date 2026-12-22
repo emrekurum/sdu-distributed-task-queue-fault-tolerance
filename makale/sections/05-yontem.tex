@@ -7,15 +7,15 @@ Erken onaylı K0'da mesaj zaten görev başlamadan onaylandığı için S2 nokta
 \begin{table}[t]
 \caption{Yapılandırma grupları. ACK ve reddetme ayarları her koşuda çalışan worker'dan, koruma ayarı kalıcı satırlardan okunup kaydedildi.}
 \centering\footnotesize
-\begin{tabularx}{\columnwidth}{@{}p{8mm}p{14mm}p{27mm}X@{}}
+\begin{tabularx}{\columnwidth}{@{}p{7mm}p{10mm}p{33mm}X@{}}
 \toprule
 Kod & ACK & \code{reject\_on\_worker\_lost} & Kayıt koruması\\
 \midrule
 K0 & erken & kapalı & yok\\
 K1 & geç & kapalı & yok\\
 K2 & geç & açık & yok\\
-K3 & geç & açık & atomik (\code{ON CONFLICT})\\
-K4 & geç & kapalı & atomik (\code{ON CONFLICT})\\
+K3 & geç & açık & atomik\\
+K4 & geç & kapalı & atomik\\
 \bottomrule
 \end{tabularx}
 \label{tab:configs}
